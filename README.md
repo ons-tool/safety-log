@@ -20,6 +20,7 @@
 - `form.js`, `style.css` : 세 양식이 함께 쓰는 화면 동작·스타일 (양식별 설정은 각 페이지의 `window.FORM`)
 - `collect.js` : 서명 링크·QR 스캔 수합·명단 저장
 - `sign.html` : 참석자/결재자 서명 → 서명 QR 생성 (`?s=세션&r=담당|팀장`, `f=sec|sup`, 지급대장은 `it=품목목록&d=날짜`)
+- `nav.js` : 상단 바 버튼 — 📱 HTML 버전(사내 Playground에서 볼 때만 표시) · 🔗 바로가기(외부 사이트 링크, 이 기기 브라우저에 저장)
 - `sig.js` : 서명 획 압축/복원, QR 그리기
 - `vendor/` : html2pdf, qrcode-generator, jsQR (외부 CDN 호출 없음, `qrcode.min.js`는 캐시된 예전 화면 호환용)
 

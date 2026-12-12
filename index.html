@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전·보안 업무 일지</title>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
   /* 메인 화면 전용 */
   .home-hero { max-width:1060px; margin:0 auto; padding:30px 24px 6px; }
@@ -42,6 +42,7 @@
   <a class="tile t2" href="security.html"><div class="ic">🔒</div><h2>보안교육일지</h2><p>정보보안 교육 기록 · 참석자 명단 2단</p><span class="go">시작 →</span></a>
   <a class="tile t3" href="supply.html"><div class="ic">🧰</div><h2>안전용품 지급대장</h2><p>품목별 수령 체크 · 서명 · 사진 첨부</p><span class="go">시작 →</span></a>
 </nav>
+<section class="quick-links" aria-label="바로가기"><span class="qtitle">🔗 바로가기</span><span id="quickLinks" style="display:contents"></span></section>
 <section class="stats" aria-label="작성 현황">
   <div class="stat">작성 중인 안전교육일지<b id="st1">없음</b><small id="sd1"></small></div>
   <div class="stat">작성 중인 보안교육일지<b id="st2">없음</b><small id="sd2"></small></div>
@@ -93,5 +94,6 @@ function stat(prefix, n, unit){
 }
 stat('', 1, '서명'); stat('sec_', 2, '서명'); stat('sup_', 3, '수령');
 </script>
+<script src="nav.js?v=10"></script>
 </body>
 </html>
