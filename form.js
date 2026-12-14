@@ -201,3 +201,75 @@ async function sendMail(){
   alert('PC에서는 메일 자동 첨부가 불가합니다.\n다운로드된 PDF를 메일에 직접 첨부해 주세요.');
   location.href=`mailto:${MAIL_TO}?subject=${encodeURIComponent(subject)}`;
 }
+
+// ── 작성본 저장 / 불러오기 (PDF와 별개) ──
+// 지금까지 쓴 교육 내용·명단·서명·결재 서명·사진을 파일(.json) 하나로 이 PC/휴대폰에 내려받고,
+// 나중에 [불러오기]로 다시 열어 이어서 추가·수정합니다. 파일은 어디에도 전송되지 않습니다.
+function apprSigs(){
+  const o={}; document.querySelectorAll('.appr td.sign').forEach(td=>{ const img=td.querySelector('img'); if(img) o[td.dataset.role]=img.src; }); return o;
+}
+function collectDraft(){
+  const fields={}; ids.forEach(i=>fields[i]=document.getElementById(i).value);
+  const rows=attRows().map(tr=>{ const img=tr.querySelector('.sigbox img'), r={img:img?img.src:''};
+    FORM.rowCells.filter(c=>c!=='sig').forEach(c=>r[c]=fieldVal(tr,c)); return r; });
+  return { type:'safety-log-draft', v:1, form:FORM.key||'', formName:FORM.name, savedAt:new Date().toISOString(),
+    fields, rows, appr:apprSigs(), photos:photos.slice(), extra: typeof FORM.exportExtra==='function' ? FORM.exportExtra() : null };
+}
+function saveDraft(){
+  const d=collectDraft(), t=new Date(), p=n=>String(n).padStart(2,'0');
+  const name=`${fileName().replace(/\.pdf$/,'')}_작성본_${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}-${p(t.getHours())}${p(t.getMinutes())}.json`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  const signed=d.rows.filter(r=>r.img).length;
+  setTimeout(()=>alert(`작성본을 저장했습니다.\n${name}\n\n명단 ${d.rows.filter(r=>r.name).length}명 · 서명 ${signed}명 · 결재 ${Object.keys(d.appr).length}개 · 사진 ${d.photos.length}장\n다음에 [📂 불러오기]로 이 파일을 열면 이어서 작성할 수 있습니다.`),300);
+}
+let pendingDraft=null;
+function openDraftFile(input){
+  const f=input.files[0]; input.value=''; if(!f) return;
+  f.text().then(txt=>{
+    const d=JSON.parse(txt);
+    if(!d || d.type!=='safety-log-draft' || !Array.isArray(d.rows)) throw new Error('형식');
+    if((d.form||'')!==(FORM.key||'')){
+      const page={'':'🦺 안전교육일지','sec_':'🔒 보안교육일지','sup_':'🧰 안전용품 지급대장'}[d.form||''];
+      return alert(`이 파일은 ${d.formName||page||'다른 양식'} 작성본입니다.\n${page||'해당'} 화면에서 불러와 주세요.`);
+    }
+    pendingDraft=d;
+    const when=d.savedAt ? new Date(d.savedAt).toLocaleString('ko-KR') : '';
+    document.getElementById('draftInfo').innerHTML =
+      `<b>${esc0(f.name)}</b><br>저장: ${esc0(when)} · 명단 ${d.rows.filter(r=>r.name).length}명 · 서명 ${d.rows.filter(r=>r.img).length}명 · 결재 ${Object.keys(d.appr||{}).length}개 · 사진 ${(d.photos||[]).length}장`;
+    document.getElementById('draftModal').hidden=false;
+  }).catch(()=>alert('작성본 파일을 읽지 못했습니다. [💾 작성본 저장]으로 만든 .json 파일인지 확인해 주세요.'));
+}
+const esc0=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// mode: 'all' = 그대로 / 'nosig' = 서명·결재·사진 빼고 (같은 교육을 다른 날 다시 할 때)
+function applyDraft(mode){
+  const d=pendingDraft; pendingDraft=null; document.getElementById('draftModal').hidden=true; if(!d) return;
+  const keep=mode==='all';
+  if(typeof FORM.importExtra==='function' && d.extra) FORM.importExtra(d.extra);
+  ids.forEach(i=>{ if(d.fields && d.fields[i]!=null) document.getElementById(i).value=d.fields[i]; });
+  if(!keep){ if(d.fields && 'date' in d.fields) document.getElementById('date').valueAsDate=new Date();
+    ['att','absCnt','absNames'].forEach(i=>{ const el=document.getElementById(i); if(el && ids.includes(i)) el.value=''; }); }
+  showDate(); save();
+  const rows=d.rows.map(r=>{ const o={...r}; if(!keep){ o.img=''; Object.keys(o).filter(k=>k.startsWith('it_')).forEach(k=>o[k]=''); if('date' in o && FORM.key==='sup_') o.date=''; } return o; });
+  while(rows.length<ROWS_DEFAULT) rows.push({});
+  restoreRows(rows); saveRows();
+  document.querySelectorAll('.appr td.sign').forEach(td=>{ td.innerHTML=apprCell(td.dataset.role);
+    const src=keep && d.appr && d.appr[td.dataset.role]; if(src) setSigImg(td.querySelector('.sigbox'),src); });
+  photos=keep && Array.isArray(d.photos) ? d.photos.slice() : []; renderPhotos();
+  alert(keep ? '작성본을 불러왔습니다. 이어서 추가·수정할 수 있습니다.'
+    : '교육 내용과 명단만 불러왔습니다. (서명·결재·사진은 비우고 날짜는 오늘로 바꿈)\n새로 서명을 받아 주세요.');
+}
+(()=>{
+  // 불러오기 선택 창 (세 양식 공통, 버튼은 각 페이지 상단 2단계에 있음)
+  const m=document.createElement('div'); m.className='pop'; m.id='draftModal'; m.hidden=true;
+  m.innerHTML=`<div class="mbox" style="width:min(92vw,520px)"><div class="mtitle">📂 작성본 불러오기</div>
+    <div id="draftInfo" class="sub-hint" style="line-height:1.6"></div>
+    <div class="sub-hint" style="margin-top:8px">⚠️ 지금 화면의 내용은 불러온 내용으로 바뀝니다. 필요하면 먼저 [💾 작성본 저장]을 해 두세요.</div>
+    <div class="mbtns" style="flex-direction:column"><button class="ok" id="draftAll">📋 그대로 불러오기<br><small>서명·결재·사진까지 → 이어서 추가·수정</small></button>
+    <button id="draftNoSig">🔁 교육 내용·명단만 불러오기<br><small>서명·결재·사진은 비움 → 같은 교육을 다른 날 다시 할 때</small></button>
+    <button id="draftCancel">취소</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#draftAll').onclick=()=>applyDraft('all');
+  m.querySelector('#draftNoSig').onclick=()=>applyDraft('nosig');
+  m.querySelector('#draftCancel').onclick=()=>{ pendingDraft=null; m.hidden=true; };
+})();

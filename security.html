@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>보안교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=10"></script>
+<script src="vendor/qrcode-generator.min.js?v=12"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
 <div class="stripe"></div>
 <header class="top">
 <nav class="tabs"><a href="index.html" class="home" title="메인 화면">🏠 메인</a><a href="safety.html">🦺 안전교육일지</a><a href="security.html" class="on">🔒 보안교육일지</a><a href="supply.html">🧰 안전용품 지급대장</a></nav>
-<div class="bar">
-  <button onclick="document.getElementById('guideModal').hidden=false">❓ 이용 가이드</button>
-  <button onclick="openShare()">🔗 서명 링크 공유</button>
-  <button onclick="openScan()">📷 서명 QR 스캔</button>
-  <button onclick="savePdf()">📄 PDF 저장</button>
-  <button class="primary" onclick="sendMail()">✉️ 메일 전송</button>
-  <button onclick="resetAll()">🗑 초기화</button>
+<div class="bar steps">
+  <section class="step"><div class="sh"><b>1</b>서명 받기</div><p>참석자가 휴대폰으로 QR을 찍어 서명 → 그 휴대폰의 <b>서명 QR</b>을 스캔하면 명단에 입력</p>
+    <div class="sb"><button class="primary" onclick="openShare()">🔗 서명 링크 공유</button><button onclick="openScan()">📷 서명 QR 스캔</button></div></section>
+  <section class="step"><div class="sh"><b>2</b>작성본 보관</div><p>작성 중인 내용(명단·서명·사진 포함)을 파일로 저장 → 다음에 불러와 이어서 작성</p>
+    <div class="sb"><button onclick="saveDraft()">💾 작성본 저장</button><label class="barbtn">📂 불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></section>
+  <section class="step"><div class="sh"><b>3</b>완성·제출</div><p>완성한 일지를 PDF로 저장하거나 메일로 전송</p>
+    <div class="sb"><button onclick="savePdf()">📄 PDF 저장</button><button onclick="sendMail()">✉️ 메일 전송</button></div></section>
+  <div class="util"><button onclick="document.getElementById('guideModal').hidden=false" title="자세한 이용 가이드">❓ 자세한 가이드</button><button onclick="resetAll()" title="입력 내용 모두 지우기">🗑 초기화</button></div>
 </div>
 </header>
 
@@ -78,13 +79,14 @@
     <div class="sub-hint" id="liveInfo"></div>
   </div>
 </div>
-<div class="pop" id="shareModal" hidden>
+<div class="pop" id="shareModal" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="mbox" style="text-align:center">
     <div class="mtitle" id="shareTitle">🔗 휴대폰으로 QR을 찍어 서명</div>
     <div id="qr" style="display:inline-block;margin:8px auto"></div>
     <div id="shareUrl" style="word-break:break-all;font-size:13px;margin:8px 0"></div>
     <div class="mbtns"><button onclick="copyLink()">링크 복사</button><button onclick="shareLink()">공유(카톡 등)</button></div>
     <div class="mbtns"><button onclick="newSession(true)">새 서명 링크 발급</button><button class="ok" onclick="closePop('shareModal');openScan()">📷 스캔 시작</button></div>
+    <div class="mbtns"><button onclick="closePop('shareModal')">닫기</button></div>
   </div>
 </div>
 <div class="pop" id="guideModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -115,6 +117,12 @@
       <li><b>📄 PDF 저장</b> 또는 <b>✉️ 메일 전송</b></li>
       <li>공용 PC라면 <b>🗑 초기화</b></li>
     </ol>
+    <h4>💾 작성본 저장 · 📂 불러오기</h4>
+    <ul>
+      <li><b>💾 작성본 저장</b>: 교육 내용·명단·서명·결재 서명·사진을 파일(.json)로 이 PC/휴대폰에 내려받습니다 (PDF와 별개, 어디에도 전송 안 됨)</li>
+      <li><b>📂 불러오기</b> → <b>그대로 불러오기</b>: 저장한 상태 그대로 열어 이어서 추가·수정</li>
+      <li><b>📂 불러오기</b> → <b>교육 내용·명단만</b>: 서명·결재·사진은 비우고 날짜는 오늘로 → 같은 교육을 다른 날 미참석자 대상으로 다시 할 때</li>
+    </ul>
     <h4>⚠️ 알아두세요</h4>
     <ul>
       <li>입력 내용은 <b>이 기기의 브라우저에만</b> 저장되며 어떤 서버로도 전송되지 않습니다.</li>
@@ -150,9 +158,9 @@ window.FORM = { key:"sec_", name:"보안교육일지",
   fileName: () => [fileMonth(), joinName("보안교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"sec" };
 </script>
-<script src="form.js?v=10"></script>
-<script src="sig.js?v=10"></script>
-<script src="collect.js?v=10"></script>
-<script src="nav.js?v=10"></script>
+<script src="form.js?v=12"></script>
+<script src="sig.js?v=12"></script>
+<script src="collect.js?v=12"></script>
+<script src="nav.js?v=12"></script>
 </body>
 </html>
