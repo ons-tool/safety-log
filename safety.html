@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=14"></script>
+<script src="vendor/qrcode-generator.min.js?v=17"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
 <div class="stripe"></div>
 <header class="top">
 <nav class="tabs"><a href="index.html" class="home" title="메인 화면">🏠 메인</a><a href="safety.html" class="on">🦺 안전교육일지</a><a href="security.html">🔒 보안교육일지</a><a href="supply.html">🧰 안전용품 지급대장</a></nav>
-<div class="bar steps">
-  <section class="step"><div class="sh"><b>1</b>서명 받기</div><p>참석자가 휴대폰으로 QR을 찍어 서명 → 휴대폰의 <b>서명 QR을 스캔</b>하거나, 참석자가 <b>📤 보내기</b>로 보낸 메시지를 <b>붙여넣기</b>하면 명단에 입력</p>
-    <div class="sb"><button class="primary" onclick="openShare()">🔗 서명 링크 공유</button><button onclick="openScan()">📷 서명 QR 스캔</button><button onclick="openPasteSig()">📋 받은 서명 붙여넣기</button></div></section>
-  <section class="step"><div class="sh"><b>2</b>작성본 보관</div><p>작성 중인 내용(명단·서명·사진 포함)을 파일로 저장 → 다음에 불러와 이어서 작성</p>
-    <div class="sb"><button onclick="saveDraft()">💾 작성본 저장</button><label class="barbtn">📂 불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></section>
-  <section class="step"><div class="sh"><b>3</b>완성·제출</div><p>완성한 일지를 PDF로 저장하거나 메일로 전송 · 여러 장(참석/미참석)은 <b>PDF 합치기</b></p>
-    <div class="sb"><button onclick="savePdf()">📄 PDF 저장</button><button onclick="sendMail()">✉️ 메일 전송</button><button onclick="openMerge()">📑 PDF 합치기</button></div></section>
-  <div class="util"><button onclick="document.getElementById('guideModal').hidden=false" title="자세한 이용 가이드">❓ 자세한 가이드</button><button onclick="resetAll()" title="입력 내용 모두 지우기">🗑 초기화</button></div>
+<div class="bar tiles-bar">
+  <div class="grp"><div class="gl"><b>1</b> 서명 받기</div><div class="row"><button class="tile p" onclick="openShare()" title="참석자가 휴대폰으로 찍을 서명 링크 QR 보여 주기·보내기"><i>🔗</i>서명 링크</button><button class="tile" onclick="openScan()" title="참석자 휴대폰의 서명 QR을 카메라로 읽어 명단에 입력"><i>📷</i>QR 스캔</button><button class="tile" onclick="openPasteSig()" title="참석자가 📤 보내기로 보낸 메시지를 붙여 넣어 한 번에 입력"><i>📋</i>붙여넣기</button></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl"><b>2</b> 작성본</div><div class="row"><button class="tile" onclick="saveDraft()" title="작성 중인 내용(명단·서명·사진 포함)을 파일로 내려받기"><i>💾</i>저장</button><label class="tile" title="저장해 둔 작성본 파일을 열어 이어서 작성"><i>📂</i>불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl"><b>3</b> 제출</div><div class="row"><button class="tile" onclick="savePdf()" title="완성한 일지를 PDF로 저장"><i>📄</i>PDF</button><button class="tile" onclick="sendMail()" title="PDF를 메일로 보내기"><i>✉️</i>메일</button><button class="tile" onclick="openMerge()" title="여러 PDF(참석/미참석 등)를 한 파일로 합치기"><i>📑</i>합치기</button></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl">&nbsp;</div><div class="row"><button class="tile muted" onclick="resetAll()" title="입력 내용을 모두 지우기"><i>🗑</i>초기화</button></div></div>
 </div>
 </header>
 
@@ -45,7 +45,7 @@
     <colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>
     <tr><th>본 부</th><td><input id="hq"></td><th>팀 명</th><td><input id="team"></td></tr>
     <tr><th>교 육 자</th><td><input id="teacher"></td><th>장 소</th><td><input id="place"></td></tr>
-    <tr><th>교육인원</th><td colspan="3">대상 : <input id="cnt" style="width:60px"> 명 &nbsp; 참석 : <input id="att" style="width:60px"> 명 &nbsp;(<input id="note" style="width:45%" placeholder="참석명단 별첨 등">)</td></tr>
+    <tr><th>교육인원</th><td colspan="3">대상 : <input id="cnt" style="width:50px"> 명 &nbsp; 참석 : <input id="att" style="width:50px"> 명 &nbsp; 미참석 : <input id="absCnt" style="width:50px"> 명 (사유 : <input id="absNames" style="width:38%" placeholder="예) 홍길동 휴가">)</td></tr>
     <tr><th>교육주제</th><td colspan="3"><input id="topic"></td></tr>
     <tr><td class="vert">교육내용</td><td colspan="3"><textarea id="content" rows="22" placeholder="■ 대상 시스템 :&#10;■ 교육내용&#10;1. ..."></textarea></td></tr>
     <tr><td class="vert">교육사진</td><td colspan="3">
@@ -58,23 +58,25 @@
   </table>
 
   <div class="page2">
-    <div class="title" style="font-size:24px">교육 참석자 명단</div>
+    <div class="title" style="font-size:24px">안전교육 참석자 명단</div>
+    <div class="date2 dateText"></div>
     <div class="sub-hint">📷 서명 QR을 스캔하면 빈 칸에 차례로 입력 · ✍️ [서명하기]로 이 화면에서 직접 서명 · 서명을 누르면 다시 서명</div>
-    <div class="lists"><div class="col-att"><div class="ltitle">■ 참석자</div><table class="att" id="attWrap">
-      <colgroup><col style="width:10%"><col style="width:22%"><col style="width:18%"><col style="width:18%"><col style="width:32%"></colgroup>
-      <thead><tr><th>번호</th><th>소 속</th><th>사 번</th><th>성 명</th><th>서 명</th></tr></thead>
-      <tbody id="attBody"></tbody>
-    </table>
+    <div class="att2" id="attWrap">
+      <table class="att">
+      <colgroup><col style="width:17%"><col style="width:28%"><col style="width:25%"><col style="width:30%"></colgroup>
+      <thead><tr><th>번호</th><th>사 번</th><th>성 명</th><th>서 명</th></tr></thead>
+      <tbody id="attL"></tbody>
+      </table>
+      <table class="att">
+      <colgroup><col style="width:17%"><col style="width:28%"><col style="width:25%"><col style="width:30%"></colgroup>
+      <thead><tr><th>번호</th><th>사 번</th><th>성 명</th><th>서 명</th></tr></thead>
+      <tbody id="attR"></tbody>
+      </table>
+    </div>
     <button class="add" onclick="addRow();saveRows()">➕ 참석자 추가</button>
     <button class="add" onclick="delLastRow()">➖ 마지막 행 삭제</button>
     <button class="add" onclick="fillAbsent()">📋 미서명자 → 미참석자</button>
     <div class="sub-hint" id="liveInfo"></div>
-    </div>
-    <div class="col-abs">
-      <div class="ltitle">■ 미참석자</div>
-      <table><tr><th style="width:40%">인원</th><td><input id="absCnt" style="width:50px;text-align:right"> 명</td></tr>
-      <tr><td colspan="2" style="padding:0"><textarea id="absNames" rows="12" placeholder="이름 (사유)&#10;예) 홍길동 (휴가)"></textarea></td></tr></table>
-    </div></div>
   </div>
 </div>
 <div class="pop" id="shareModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -99,7 +101,7 @@
     <h4>2. 참석자 서명</h4>
     <ol>
       <li>교육자: <b>🔗 서명 링크 공유</b> → QR을 화면에 띄움</li>
-      <li>참석자: 휴대폰 카메라로 QR 촬영 → 성명·소속·사번 입력 → 서명 → <b>서명 QR 만들기</b></li>
+      <li>참석자: 휴대폰 카메라로 QR 촬영 → 성명·사번 입력 → 서명 → <b>서명 QR 만들기</b></li>
       <li>참석자: 휴대폰에 뜬 <b>서명 QR</b>을 교육자에게 보여줌</li>
     </ol>
     <h4>3. 서명 수합 (교육자)</h4>
@@ -110,7 +112,7 @@
     </ol>
     <h4>4. 마무리</h4>
     <ol>
-      <li><b>📋 미서명자 → 미참석자</b> → 미참석 사유 작성</li>
+      <li><b>📋 미서명자 → 미참석자</b> → 서명하지 않은 사람의 인원·이름이 위쪽 <b>교육인원</b>의 미참석 칸에 들어감 → 사유를 덧붙여 작성</li>
       <li>결재란(담당·팀장): 칸의 <b>📱 QR</b> → 결재자가 휴대폰으로 서명 → 서명 QR을 <b>📷 서명 QR 스캔</b> (또는 <b>✍️ 서명</b>으로 직접 서명) · 결재 서명을 누르면 지우고 다시 받을 수 있음</li>
       <li><b>📄 PDF 저장</b> 또는 <b>✉️ 메일 전송</b></li>
       <li>공용 PC라면 <b>🗑 초기화</b></li>
@@ -164,14 +166,14 @@
 
 <script>
 window.FORM = { key:"", name:"안전교육일지",
-  fileName: () => [fileMonth(), joinName("안전교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","note","topic","content","absCnt","absNames"],
-  rowCells:["dept","emp","name","sig"], split:false, absJoin:"\n", signParam:"" };
+  fileName: () => [fileMonth(), joinName("안전교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
+  rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"" };
 </script>
-<script src="form.js?v=14"></script>
-<script src="sig.js?v=14"></script>
-<script src="collect.js?v=14"></script>
+<script src="form.js?v=17"></script>
+<script src="sig.js?v=17"></script>
+<script src="collect.js?v=17"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="merge.js?v=14"></script>
-<script src="nav.js?v=14"></script>
+<script src="merge.js?v=17"></script>
+<script src="nav.js?v=17"></script>
 </body>
 </html>

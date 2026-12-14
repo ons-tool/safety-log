@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전·보안 업무 일지</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <style>
   /* 메인 화면 전용 */
   .home-hero { max-width:1060px; margin:0 auto; padding:30px 24px 6px; }
@@ -50,7 +50,6 @@
 </section>
 <div class="home-foot">
   <span>🔐 입력한 내용은 이 기기의 브라우저에만 저장되며 어떤 서버로도 전송되지 않습니다.</span>
-  <button onclick="document.getElementById('guideModal').hidden=false">❓ 이용 가이드</button>
 </div>
 
 <div class="pop" id="guideModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -58,7 +57,7 @@
     <div class="mtitle">❓ 이용 가이드</div>
     <h4>양식 고르기</h4>
     <ul>
-      <li><b>🦺 안전교육일지</b> — 교육 내용·사진, 참석자 명단(소속·사번·성명·서명), 결재(담당·팀장)</li>
+      <li><b>🦺 안전교육일지</b> — 교육 내용·사진, 참석자 명단(번호·사번·성명·서명) 좌우 2단, 미참석 인원·사유, 결재(담당·팀장)</li>
       <li><b>🔒 보안교육일지</b> — 정보보안 교육 기록, 참석자 명단(번호·사번·성명·확인) 좌우 2단</li>
       <li><b>🧰 안전용품 지급대장</b> — 품목 추가, 품목별 수령 체크, 합계 자동, 사진 여러 장</li>
     </ul>
@@ -94,6 +93,6 @@ function stat(prefix, n, unit){
 }
 stat('', 1, '서명'); stat('sec_', 2, '서명'); stat('sup_', 3, '수령');
 </script>
-<script src="nav.js?v=14"></script>
+<script src="nav.js?v=17"></script>
 </body>
 </html>

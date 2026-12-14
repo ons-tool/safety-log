@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전용품 지급대장</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=14"></script>
+<script src="vendor/qrcode-generator.min.js?v=17"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
 <div class="stripe"></div>
 <header class="top">
 <nav class="tabs"><a href="index.html" class="home" title="메인 화면">🏠 메인</a><a href="safety.html">🦺 안전교육일지</a><a href="security.html">🔒 보안교육일지</a><a href="supply.html" class="on">🧰 안전용품 지급대장</a></nav>
-<div class="bar steps">
-  <section class="step"><div class="sh"><b>1</b>서명 받기</div><p>참석자가 휴대폰으로 QR을 찍어 서명 → 휴대폰의 <b>서명 QR을 스캔</b>하거나, 참석자가 <b>📤 보내기</b>로 보낸 메시지를 <b>붙여넣기</b>하면 명단에 입력</p>
-    <div class="sb"><button class="primary" onclick="openShare()">🔗 서명 링크 공유</button><button onclick="openScan()">📷 서명 QR 스캔</button><button onclick="openPasteSig()">📋 받은 서명 붙여넣기</button></div></section>
-  <section class="step"><div class="sh"><b>2</b>작성본 보관</div><p>작성 중인 내용(명단·서명·사진 포함)을 파일로 저장 → 다음에 불러와 이어서 작성</p>
-    <div class="sb"><button onclick="saveDraft()">💾 작성본 저장</button><label class="barbtn">📂 불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></section>
-  <section class="step"><div class="sh"><b>3</b>완성·기록</div><p>PDF 저장·메일 전송 · 나눠 지급했다면 <b>지급 이력</b>에 저장해 누적 관리</p>
-    <div class="sb"><button onclick="savePdf()">📄 PDF 저장</button><button onclick="sendMail()">✉️ 메일 전송</button><button onclick="openHist()">🗂 지급 이력</button></div></section>
-  <div class="util"><button onclick="document.getElementById('guideModal').hidden=false" title="자세한 이용 가이드">❓ 자세한 가이드</button><button onclick="resetAll()" title="입력 내용 모두 지우기">🗑 초기화</button></div>
+<div class="bar tiles-bar">
+  <div class="grp"><div class="gl"><b>1</b> 서명 받기</div><div class="row"><button class="tile p" onclick="openShare()" title="참석자가 휴대폰으로 찍을 서명 링크 QR 보여 주기·보내기"><i>🔗</i>서명 링크</button><button class="tile" onclick="openScan()" title="참석자 휴대폰의 서명 QR을 카메라로 읽어 명단에 입력"><i>📷</i>QR 스캔</button><button class="tile" onclick="openPasteSig()" title="참석자가 📤 보내기로 보낸 메시지를 붙여 넣어 한 번에 입력"><i>📋</i>붙여넣기</button></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl"><b>2</b> 작성본</div><div class="row"><button class="tile" onclick="saveDraft()" title="작성 중인 내용(명단·서명·사진 포함)을 파일로 내려받기"><i>💾</i>저장</button><label class="tile" title="저장해 둔 작성본 파일을 열어 이어서 작성"><i>📂</i>불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl"><b>3</b> 제출</div><div class="row"><button class="tile" onclick="savePdf()" title="완성한 일지를 PDF로 저장"><i>📄</i>PDF</button><button class="tile" onclick="sendMail()" title="PDF를 메일로 보내기"><i>✉️</i>메일</button><button class="tile" onclick="openHist()" title="누가·언제·어떤 품목을 받았는지 누적 관리"><i>🗂</i>지급 이력</button></div></div>
+  <span class="vsep"></span>
+  <div class="grp"><div class="gl">&nbsp;</div><div class="row"><button class="tile muted" onclick="resetAll()" title="입력 내용을 모두 지우기"><i>🗑</i>초기화</button></div></div>
 </div>
 </header>
 
@@ -38,6 +38,7 @@
   <button class="add" onclick="addRow();saveRows()">➕ 행 추가</button>
   <button class="add" onclick="delLastRow()">➖ 마지막 행 삭제</button>
   <button class="add" onclick="addItem()">🧰 품목 추가</button>
+  <button class="add" onclick="openItems()">✏️ 품목 수정</button>
   <div class="sub-hint" id="liveInfo"></div>
   <div class="sub-hint" id="prevInfo" data-html2canvas-ignore></div>
   <div class="ltitle" style="margin-top:14px">■ 사진 <span class="sub-hint" id="photoCnt" style="font-weight:400"></span></div>
@@ -64,7 +65,7 @@
     <ol>
       <li>제목 아래 달력에서 <b>날짜</b> 선택 (년·월·일 표시가 바뀝니다)</li>
       <li>지급 명단은 기본 19행 · 하단 <b>➕ 행 추가</b> / <b>➖ 마지막 행 삭제</b>, 번호 옆 <b>✕</b>로 그 행 삭제</li>
-      <li><b>🧰 품목 추가</b>로 안전용품 품목(이름·1인당 수량)을 원하는 만큼 칸으로 추가 · 품목 이름 옆 <b>✕</b>로 품목 삭제</li>
+      <li><b>🧰 품목 추가</b> → 표에 품목명·1인당 수량을 입력해 칸으로 추가 · <b>✏️ 품목 수정</b>(또는 머리글의 품목 이름 클릭)으로 이름·수량 수정 · 이름 옆 <b>✕</b>로 삭제</li>
       <li>품목 칸의 <b>체크박스 = 수령</b> · <b>합계</b>는 품목별 (체크한 사람 수 × 1인당 수량)으로 자동 계산</li>
       <li>성명·지급일자·비고는 직접 입력할 수도 있습니다</li>
     </ol>
@@ -109,6 +110,15 @@
       <li>휴대폰 카메라가 안 켜지면: 카톡·네이버 앱 안이 아닌 <b>크롬·삼성인터넷·Safari</b>로 열고 카메라 권한을 허용하세요.</li>
     </ul>
     <div class="mbtns"><button class="ok" onclick="closePop('guideModal')">닫기</button></div>
+  </div>
+</div>
+<div class="pop" id="itemModal" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="mbox" style="width:min(94vw,520px)">
+    <div class="mtitle">🧰 품목 추가 · 수정</div>
+    <div class="sub-hint">품목명과 1인당 지급 수량을 바로 고칠 수 있습니다. 이름·수량을 바꿔도 이미 받은 수령 체크는 유지됩니다.</div>
+    <table class="item-edit"><thead><tr><th style="width:9%">No</th><th>품목명</th><th style="width:30%">1인당 수량</th><th style="width:11%"></th></tr></thead><tbody id="itemEdit"></tbody></table>
+    <button type="button" class="add" onclick="itemAddRow()">➕ 새 품목</button>
+    <div class="mbtns"><button class="ok" onclick="applyItems()">✅ 적용</button><button onclick="closePop('itemModal')">취소</button></div>
   </div>
 </div>
 <div class="pop" id="histModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -160,7 +170,7 @@ function renderSupHead(){
   document.getElementById('supCols').innerHTML = '<col style="width:7%"><col style="width:13%"><col style="width:11%">'
     + supItems.map(() => `<col style="width:${w}%">`).join('') + `<col style="width:${n ? 17 : 37}%"><col style="width:${n ? 12 : 32}%">`;
   document.getElementById('supHead').innerHTML = '<tr><th>순번</th><th>성 명</th><th>지급일자</th>'
-    + supItems.map(it => `<th class="ith">${escH(it.name)}<small>(${it.qty}EA)</small><button class="idel" title="품목 삭제" onclick="delItem('${it.id}')">✕</button></th>`).join('')
+    + supItems.map(it => `<th class="ith"><span class="iname" title="눌러서 품목명·수량 수정" onclick="openItems()">${escH(it.name)}<small>(${it.qty}EA)</small></span><button class="idel" title="품목 삭제" onclick="delItem('${it.id}')">✕</button></th>`).join('')
     + '<th>서 명</th><th>비 고</th></tr>';
   document.getElementById('supFoot').innerHTML = '<tr class="sum"><td colspan="3">합 계</td>'
     + supItems.map(it => `<td id="sum_it_${it.id}">0 개</td>`).join('') + '<td colspan="2"></td></tr>';
@@ -174,16 +184,44 @@ function rebuildSup(){
   });
   saveItems(); renderSupHead(); restoreRows(data); saveRows();
 }
-function addItem(){
-  const name = (prompt('추가할 안전용품 품목 이름을 입력하세요 (예: 안전장갑)') || '').replace(/[|~]/g, '').trim();
-  if (!name) return;
-  if (supItems.some(it => it.name === name)) return alert('이미 있는 품목입니다.');
-  const q = prompt(`${name} 1인당 지급 수량(EA)을 입력하세요`, '2');
-  if (q === null) return;
-  const qty = Math.max(0, parseInt(q, 10) || 0);
-  supItems.push({ id: Math.random().toString(36).slice(2, 7), name, qty });
-  rebuildSup();
-  alert(`'${name}' 품목을 추가했습니다.\n이미 공유한 서명 링크에는 새 품목이 없으니, 휴대폰으로 받으려면 [🔗 서명 링크 공유]의 QR을 다시 찍게 해 주세요.`);
+// 품목 관리 창: 품목명·1인당 수량을 표에서 바로 입력/수정, 새 품목 추가, 삭제 → [적용]
+let itemDraft = [];
+function openItems(addNew){
+  itemDraft = supItems.map(it => ({ ...it }));
+  if (addNew) itemDraft.push({ id: '', name: '', qty: 2 });
+  renderItemEdit(addNew);
+  document.getElementById('itemModal').hidden = false;
+}
+function addItem(){ openItems(true); }
+function renderItemEdit(focusLast){
+  const tb = document.getElementById('itemEdit');
+  tb.innerHTML = itemDraft.map((it, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><input class="ie-name" data-i="${i}" value="${escH(it.name)}" placeholder="품목명 (예: 안전장갑)"></td>
+    <td><input class="ie-qty" data-i="${i}" type="number" min="0" inputmode="numeric" value="${it.qty}"> EA</td>
+    <td><button type="button" class="ie-del" title="이 품목 삭제" onclick="itemDraft.splice(${i},1);renderItemEdit()">✕</button></td></tr>`).join('')
+    || '<tr><td colspan="4" class="hist-empty">품목이 없습니다. [➕ 새 품목]을 눌러 추가해 주세요.</td></tr>';
+  tb.querySelectorAll('.ie-name').forEach(el => el.oninput = () => itemDraft[el.dataset.i].name = el.value);
+  tb.querySelectorAll('.ie-qty').forEach(el => el.oninput = () => itemDraft[el.dataset.i].qty = el.value);
+  if (focusLast) { const els = tb.querySelectorAll('.ie-name'); if (els.length) els[els.length - 1].focus(); }
+}
+function itemAddRow(){ itemDraft.push({ id: '', name: '', qty: 2 }); renderItemEdit(true); }
+function applyItems(){
+  const list = itemDraft.map(it => ({ id: it.id, name: String(it.name).replace(/[|~]/g, '').trim(), qty: Math.max(0, parseInt(it.qty, 10) || 0) }))
+    .filter(it => it.name || it.id); // 새로 추가했다가 비워 둔 줄은 무시
+  if (list.some(it => !it.name)) return alert('품목명이 비어 있는 줄이 있습니다. 이름을 입력하거나 ✕로 삭제해 주세요.');
+  const names = list.map(it => it.name);
+  const dup = names.find((n, i) => names.indexOf(n) !== i); if (dup) return alert(`'${dup}' 품목이 두 번 들어 있습니다.`);
+  const removed = supItems.filter(old => !list.some(it => it.id === old.id));
+  const checked = removed.filter(it => attRows().some(tr => fieldVal(tr, 'it_' + it.id)));
+  if (checked.length && !confirm(`삭제하는 품목 ${checked.map(it => `'${it.name}'`).join(', ')}에 수령 체크가 있습니다.\n체크도 함께 지워집니다. 계속할까요?`)) return;
+  const added = list.filter(it => !it.id).length;
+  list.forEach(it => { if (!it.id) it.id = Math.random().toString(36).slice(2, 7); });
+  const changed = JSON.stringify(list) !== JSON.stringify(supItems);
+  supItems = list; document.getElementById('itemModal').hidden = true;
+  if (!changed) return;
+  rebuildSup(); // 품목 id가 같으면 이름·수량을 바꿔도 기존 수령 체크는 그대로 유지
+  alert('품목을 적용했습니다.' + (added || removed.length ? '\n이미 공유한 서명 링크에는 바뀐 품목이 반영되지 않으니, 휴대폰으로 받으려면 [🔗 서명 링크 공유]의 QR을 다시 찍게 해 주세요.' : ''));
 }
 function delItem(id){
   const it = supItems.find(x => x.id === id); if (!it) return;
@@ -318,9 +356,9 @@ window.FORM = { key:"sup_", name:"안전용품지급대장", ids:["date","team"]
   exportExtra: () => ({ items: supItems }),
   importExtra: e => { if (Array.isArray(e.items) && e.items.length) { supItems = e.items.filter(it => it && /^[a-z0-9]{1,8}$/.test(it.id) && it.name).map(it => ({ id: it.id, name: String(it.name), qty: +it.qty || 0 })); saveItems(); renderSupHead(); } }, onSigned: supOnSigned, updateTotals: supTotals, signExtra: supSignExtra };
 </script>
-<script src="form.js?v=14"></script>
-<script src="sig.js?v=14"></script>
-<script src="collect.js?v=14"></script>
+<script src="form.js?v=17"></script>
+<script src="sig.js?v=17"></script>
+<script src="collect.js?v=17"></script>
 <script>
 // 초기화 전에 지급 내역을 이력에 남길지 확인 (이력 자체는 초기화로 지워지지 않음)
 const _resetAll = resetAll;
@@ -329,6 +367,6 @@ resetAll = function(){
   _resetAll();
 };
 </script>
-<script src="nav.js?v=14"></script>
+<script src="nav.js?v=17"></script>
 </body>
 </html>

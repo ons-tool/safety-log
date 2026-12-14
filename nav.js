@@ -1,4 +1,4 @@
-// 상단 바 버튼: 📱 HTML 버전(사내 Playground에서만 표시) + 🔗 바로가기(외부 사이트 링크 모음)
+// 상단 바 버튼: ❓ 이용 가이드(가이드가 있는 화면) + 📱 HTML 버전(사내 Playground에서만 표시) + 🔗 바로가기(외부 사이트 링크 모음)
 // 바로가기 목록은 이 기기의 브라우저에만 저장됩니다 (공개 저장소에 사내 주소를 넣지 않기 위함)
 (() => {
   const PAGES = 'https://ons-tool.github.io/safety-log/';
@@ -13,15 +13,19 @@
   if (bar) {
     const box = document.createElement('span'); box.className = 'bb-links';
     if (!bar.querySelector('.today')) box.style.marginLeft = 'auto';
+    if (document.getElementById('guideModal')) {
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'bb-btn bb-guide'; g.innerHTML = '❓<span class="bt"> 이용 가이드</span>'; g.title = '이용 가이드';
+      g.onclick = () => { document.getElementById('guideModal').hidden = false; }; box.appendChild(g);
+    }
     if (!isPages) {
       const page = location.pathname.split('/').pop();
       const a = document.createElement('a');
       a.href = PAGES + (/^(safety|security|supply)\.html$/.test(page) ? page : '');
       a.target = '_blank'; a.rel = 'noopener'; a.className = 'bb-btn';
-      a.textContent = '📱 HTML 버전'; a.title = '휴대폰에서도 열리는 GitHub Pages 버전 (입력 내용은 따로 저장됩니다)';
+      a.innerHTML = '📱<span class="bt"> HTML 버전</span>'; a.title = '휴대폰에서도 열리는 GitHub Pages 버전 (입력 내용은 따로 저장됩니다)';
       box.appendChild(a);
     }
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'bb-btn'; b.textContent = '🔗 바로가기';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bb-btn'; b.innerHTML = '🔗<span class="bt"> 바로가기</span>'; b.title = '바로가기';
     b.onclick = () => openLinks(); box.appendChild(b);
     bar.appendChild(box);
   }

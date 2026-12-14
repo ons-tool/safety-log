@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교육 참석 서명</title>
-<script src="vendor/qrcode-generator.min.js?v=14"></script>
-<script src="sig.js?v=14"></script>
+<script src="vendor/qrcode-generator.min.js?v=17"></script>
+<script src="sig.js?v=17"></script>
 <style>
   body { margin:0; background:#fffaf5; font-family:"Malgun Gothic",sans-serif; color:#1c1917; }
   /* 세이프티 오렌지 머리 줄무늬 (완료 화면에서도 유지되도록 body에 붙임) */
@@ -73,8 +73,9 @@ const isSec = qs.get('f') === 'sec';
 if (isSec) {
   document.getElementById('title').textContent = '✍️ 정보보안 교육 참석 서명';
   document.title = '정보보안 교육 참석 서명';
-  document.getElementById('deptBox').hidden = true;
 }
+// 안전교육일지·보안교육일지 참석자 명단 모두 번호·사번·성명·서명이라 소속 칸은 받지 않음
+document.getElementById('deptBox').hidden = true;
 // f=sup: 안전용품 지급대장 → 성명·지급일자·품목 수령 체크·서명
 // 링크의 it=id~품목명~수량|... 로 품목 목록을, d=YYYY-MM-DD 로 기본 지급일자를 받음
 const isSup = qs.get('f') === 'sup';
