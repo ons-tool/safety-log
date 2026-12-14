@@ -22,10 +22,15 @@ function newSession(ask) {
   store.set(K('signSession'), sessionId);
   openShare(shareRole);
 }
+// 휴대폰 서명 화면은 항상 휴대폰이 열 수 있는 주소(GitHub Pages)로 엶 (사내 Playground는 휴대폰 접속 불가)
+// to= : 서명 후 [📤 교육자에게 보내기] 링크가 돌아올 이 화면 주소 (사내 주소는 저장소가 아니라 실행 중에만 링크에 들어감)
+const SIGN_HOME = 'https://ons-tool.github.io/safety-log/';
+const sameSite = /^(ons-tool\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname);
 function signUrl(role) {
   return new URL(`sign.html?s=${sessionId}` + (FORM.signParam ? `&f=${FORM.signParam}` : '')
     + (role ? `&r=${encodeURIComponent(role)}` : '')
-    + (typeof FORM.signExtra === 'function' ? FORM.signExtra() : ''), location.href).href;
+    + (typeof FORM.signExtra === 'function' ? FORM.signExtra() : '')
+    + (sameSite ? '' : '&to=' + encodeURIComponent(location.origin + location.pathname)), sameSite ? location.href : SIGN_HOME).href;
 }
 function openShare(role) {
   shareRole = role === '담당' || role === '팀장' ? role : '';
@@ -38,15 +43,17 @@ function openShare(role) {
   drawQR(q, url, Math.min(280, innerWidth - 80));
   document.getElementById('shareModal').hidden = false;
 }
-async function copyLink() {
-  try { await navigator.clipboard.writeText(document.getElementById('shareUrl').textContent); alert('복사되었습니다.'); }
-  catch (e) { prompt('아래 링크를 복사하세요', document.getElementById('shareUrl').textContent); }
-}
-async function shareLink() {
+// 서명 링크 보내기: 기기 공유 창 / Teams / 문자(휴대폰) / 메일 / 복사
+function shareTo(kind) {
   const url = document.getElementById('shareUrl').textContent;
-  if (navigator.share) { try { await navigator.share({ title: shareRole ? `${FORM.name} 결재 서명 (${shareRole})` : `${FORM.name} 참석 서명`, url }); } catch (e) {} }
-  else copyLink();
+  const title = shareRole ? `${FORM.name} 결재 서명 (${shareRole})` : `${FORM.name} 참석 서명`;
+  const text = shareRole ? `[${title}] 아래 링크를 휴대폰으로 열어 결재 서명해 주세요.` : `[${title}] 아래 링크를 휴대폰으로 열어 서명해 주세요.`;
+  if (kind === 'copy') return copyText(url);
+  sendVia(kind, title, text, url);
 }
+function copyLink() { shareTo('copy'); } // 예전 화면 호환
+function shareLink() { shareTo('device'); }
+(() => { const el = document.getElementById('shareApps'); if (el) el.innerHTML = sendButtons('shareTo'); })();
 
 // ── 서명 QR 스캔 ──
 let camStream = null, scanTimer = null, lastText = '', msgHold = 0;
@@ -156,6 +163,7 @@ function applySig(text) {
   if (s.role) {
     const cell = document.querySelector(`.appr td.sign[data-role="${s.role}"]`);
     if (!cell) return `⚠️ 알 수 없는 결재 구분입니다: ${s.role}`;
+    if (cell.querySelector('img') && cell.querySelector('img').src === png) return `${s.role} 결재: 이미 반영된 서명`;
     if (cell.querySelector('img') && !confirm(`${s.role} 결재란에 이미 서명이 있습니다. ${s.name}님 서명으로 바꿀까요?`)) return `${s.role} 결재란: 기존 서명 유지`;
     if (!cell.querySelector('.sigbox')) cell.innerHTML = apprCell(s.role);
     setSigImg(cell.querySelector('.sigbox'), png);
@@ -164,6 +172,7 @@ function applySig(text) {
   // 참석자 서명 → 같은 이름 행, 없으면 첫 빈 행, 없으면 행 추가
   const rows = attRows();
   let tr = rows.find(t => fieldVal(t, 'name') === s.name);
+  if (tr && tr.querySelector('.sigbox img') && tr.querySelector('.sigbox img').src === png) return `${s.name}님: 이미 반영된 서명`; // 같은 대화를 다시 붙여 넣은 경우
   if (tr && tr.querySelector('.sigbox img') && !confirm(`${s.name}님은 이미 서명했습니다. 새 서명으로 바꿀까요?`)) return `${s.name}님: 기존 서명 유지`;
   if (!tr) tr = rows.find(t => !fieldVal(t, 'name') && !t.querySelector('.sigbox img')) || addRow();
   setField(tr, 'name', s.name); if (s.dept) setField(tr, 'dept', s.dept); if (s.emp) setField(tr, 'emp', s.emp);
@@ -225,3 +234,47 @@ function fillAbsent() {
   document.getElementById('absNames').value = names.join(FORM.absJoin || '\n');
   save();
 }
+
+
+// ── 휴대폰에서 [📤 교육자에게 보내기]로 받은 서명 링크 (…#sg=서명데이터) ──
+// 데이터는 주소의 # 뒤에 있어 서버로 전송되지 않고, 이 브라우저에서만 읽어 명단에 넣음
+const SG_RE = /[#&]sg=([A-Za-z0-9%._~!*'()-]+)/g;
+function applySigLinks(text) {
+  const found = [...String(text).matchAll(SG_RE)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return ''; } }).filter(Boolean);
+  const uniq = [...new Set(found)];
+  return { count: uniq.length, results: uniq.map(t => applySig(t)) };
+}
+(() => {
+  if (!/[#&]sg=/.test(location.hash)) return;
+  const { results } = applySigLinks(location.hash);
+  history.replaceState(null, '', location.pathname + location.search); // 주소창에서 서명 데이터 지움
+  setTimeout(() => alert(results.join('\n') + '\n\n(같은 일지가 다른 탭에도 열려 있다면 그 탭은 자동으로 최신 명단으로 바뀝니다)'), 300);
+})();
+// 여러 사람 것을 한 번에: 메신저 대화를 통째로 복사해 붙여넣기
+function openPasteSig() {
+  document.getElementById('pasteBox').value = ''; document.getElementById('pasteMsg').textContent = '';
+  document.getElementById('pasteModal').hidden = false;
+  setTimeout(() => document.getElementById('pasteBox').focus(), 50);
+}
+function applyPaste() {
+  const { count, results } = applySigLinks(document.getElementById('pasteBox').value);
+  document.getElementById('pasteMsg').textContent = count ? `${count}건 처리\n` + results.join('\n') : '⚠️ 붙여 넣은 내용에서 서명 링크를 찾지 못했습니다. 참석자가 [📤 교육자에게 보내기]로 보낸 메시지를 복사해 주세요.';
+  if (count) document.getElementById('pasteBox').value = '';
+}
+(() => {
+  const m = document.createElement('div'); m.className = 'pop'; m.id = 'pasteModal'; m.hidden = true;
+  m.onclick = e => { if (e.target === m) m.hidden = true; };
+  m.innerHTML = `<div class="mbox" style="width:min(92vw,560px)"><div class="mtitle">📋 받은 서명 붙여넣기</div>
+    <div class="sub-hint">참석자가 휴대폰에서 <b>📤 교육자에게 보내기</b>로 보낸 메시지를 복사해 아래에 붙여 넣으세요.<br>카톡 단톡방이면 대화를 <b>전체 선택(Ctrl+A) → 복사(Ctrl+C)</b> 후 붙여넣기(Ctrl+V) 하면 여러 명이 한 번에 들어갑니다.</div>
+    <textarea id="pasteBox" class="paste-box" placeholder="여기에 붙여넣기 (Ctrl+V)"></textarea>
+    <div id="pasteMsg" class="sub-hint" style="white-space:pre-line;min-height:18px"></div>
+    <div class="mbtns"><button class="ok" id="pasteGo">✅ 명단에 넣기</button><button id="pasteClose">닫기</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#pasteGo').onclick = applyPaste;
+  m.querySelector('#pasteClose').onclick = () => { m.hidden = true; };
+})();
+// 다른 탭에서 명단이 바뀌면(받은 링크를 새 탭으로 연 경우) 이 탭도 최신 명단으로 맞춤 → 오래된 탭이 덮어쓰지 않도록
+window.addEventListener('storage', e => {
+  if (e.key !== K('attRows') || !e.newValue) return;
+  try { const rows = JSON.parse(e.newValue); if (Array.isArray(rows)) restoreRows(rows); } catch (err) {}
+});

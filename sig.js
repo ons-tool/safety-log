@@ -115,3 +115,36 @@ function drawQR(el, text, maxPx, level = 'M') {
 }
 
 if (typeof module !== 'undefined') module.exports = { encodeStrokes, decodeStrokes, packSig, unpackSig, SIG_W, SIG_H };
+
+// ── 앱으로 보내기 (교육자 서명 링크 공유 · 참석자 📤 보내기 공통) ──
+// device: 기기 공유 창(카톡 등) / teams: Teams 공유 창(teams.microsoft.com) / sms: 문자 앱 / mail: 메일 앱 / copy: 복사
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+async function copyText(t, done) {
+  try { await navigator.clipboard.writeText(t); alert(done || '복사되었습니다.'); }
+  catch (e) { prompt('아래 내용을 복사하세요', t); }
+}
+async function sendVia(kind, title, text, url) {
+  const all = `${text}\n${url}`;
+  if (kind === 'teams') {
+    const w = window.open(`https://teams.microsoft.com/share?href=${encodeURIComponent(url)}&msgText=${encodeURIComponent(text)}&preview=false`, '_blank', 'width=720,height=640');
+    if (!w) location.href = `https://teams.microsoft.com/share?href=${encodeURIComponent(url)}&msgText=${encodeURIComponent(text)}&preview=false`;
+    return;
+  }
+  if (kind === 'sms') { location.href = `sms:${IS_IOS ? '&' : '?'}body=${encodeURIComponent(all)}`; return; }
+  if (kind === 'mail') { location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(all)}`; return; }
+  if (kind === 'device' && navigator.share) {
+    try { await navigator.share({ title, text: all }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copyText(all, '복사되었습니다. 카톡·메신저 등에 붙여넣기 해서 보내 주세요.');
+}
+// 버튼 묶음 HTML (getMsg() → {title, text, url})
+function sendButtons(fnName) {
+  return `<div class="send-apps">`
+    + `<button type="button" onclick="${fnName}('device')">📱 공유(카톡 등)</button>`
+    + `<button type="button" onclick="${fnName}('teams')">💬 Teams</button>`
+    + (IS_MOBILE ? `<button type="button" onclick="${fnName}('sms')">✉️ 문자</button>` : '')
+    + `<button type="button" onclick="${fnName}('mail')">📧 메일</button>`
+    + `<button type="button" onclick="${fnName}('copy')">📋 복사</button></div>`;
+}

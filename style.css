@@ -194,3 +194,5 @@ body.theme > header.top { background:var(--orange-bg); border-bottom:2px solid v
 @media (max-width:900px){ header.top { position:static; } }
 @media (max-height:760px) and (min-width:901px){ header.top { position:static; } }
 @media (max-width:480px){ .brandbar { gap:8px; } .brandbar .logo { display:none; } .brandbar .brand { white-space:nowrap; font-size:14px; } }
+.paste-box { width:100%; box-sizing:border-box; min-height:140px; margin:10px 0 6px; padding:10px; border:2px dashed var(--orange-m); border-radius:8px; font-size:13px; background:#fff; }
+.send-apps { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .send-apps button { flex:1 1 30%; padding:10px 8px; border:1.5px solid var(--orange-m); border-radius:8px; background:#fff; font-size:14px; font-weight:700; cursor:pointer; } .send-apps button:first-child { background:var(--orange-d); border-color:var(--orange-d); color:#fff; }

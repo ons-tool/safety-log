@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교육 참석 서명</title>
-<script src="vendor/qrcode-generator.min.js?v=12"></script>
-<script src="sig.js?v=12"></script>
+<script src="vendor/qrcode-generator.min.js?v=14"></script>
+<script src="sig.js?v=14"></script>
 <style>
   body { margin:0; background:#fffaf5; font-family:"Malgun Gothic",sans-serif; color:#1c1917; }
   /* 세이프티 오렌지 머리 줄무늬 (완료 화면에서도 유지되도록 body에 붙임) */
@@ -19,6 +19,11 @@
   .btns { display:flex; gap:8px; margin-top:16px; }
   button { flex:1; padding:14px; font-size:16px; border:0; border-radius:8px; background:#e5e7eb; }
   .ok { background:#ea580c; color:#fff; font-weight:700; }
+  .sendbox { margin-top:14px; padding:12px; border:2px solid #fed7aa; border-radius:10px; background:#fff; }
+  .sendtitle { font-weight:700; margin-bottom:8px; }
+  .send-apps { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .send-apps button { padding:12px 8px; font-size:15px; border:0; border-radius:8px; background:#fff7ed; border:1.5px solid #fdba74; }
+  .send-apps button:first-child { grid-column:1 / -1; background:#ea580c; color:#fff; border-color:#ea580c; font-weight:700; }
   .msg { text-align:center; padding:24px 0; font-size:17px; line-height:1.6; }
   #qr { display:inline-block; background:#fff; padding:12px; border-radius:8px; }
   .note { font-size:13px; color:#555; margin-top:10px; }
@@ -53,7 +58,9 @@
 <div class="box" id="result" hidden style="text-align:center">
   <div class="msg" id="who"></div>
   <div id="qr"></div>
-  <div class="note">교육자 PC 카메라에 이 QR을 비춰 주세요.<br>스캔이 끝나면 [완료]를 눌러 화면을 지워 주세요.</div>
+  <div class="note">교육자 PC 카메라에 이 QR을 비춰 주세요.<br>교육자가 멀리 있으면 아래 <b>📤 교육자에게 보내기</b>로 카톡·메일 등에 보내세요.</div>
+  <div class="sendbox"><div class="sendtitle">📤 교육자에게 보내기</div><div id="sendApps"></div></div>
+  <div class="note" style="margin-top:4px">보낸 뒤 [완료]를 눌러 화면을 지워 주세요.</div>
   <div class="btns"><button onclick="back()">다시 서명</button><button class="ok" onclick="finish()">완료</button></div>
 </div>
 <script>
@@ -130,6 +137,7 @@ function submit(){
   $('qr').innerHTML = '';
   if (typeof drawQR !== 'function' || typeof qrcode !== 'function')
     return alert('화면 파일이 예전 버전으로 남아 있습니다. 페이지를 새로고침한 뒤 다시 서명해 주세요.');
+  lastSig = text; lastName = name;
   try { drawQR($('qr'), text, Math.min(innerWidth - 56, 420)); }
   catch(e){
     if (/overflow|length/i.test(String(e))) return alert('서명이 너무 복잡합니다. 조금 간단하게 다시 서명해 주세요.');
@@ -138,6 +146,27 @@ function submit(){
   $('who').innerHTML = role ? `<b>${esc(name)}</b>님의 결재(${role}) 서명 QR` : `<b>${esc(name)}</b>님의 서명 QR`;
   $('form').hidden = true; $('result').hidden = false;
 }
+// 📤 교육자에게 보내기: 서명 데이터를 링크의 # 뒤에 담아 메신저로 공유 → 교육자가 PC에서 클릭(또는 붙여넣기)하면 명단에 입력
+// to= 가 있으면 교육자가 작성 중인 화면(예: 사내 Playground)으로, 없으면 이 사이트의 양식 화면으로 돌아감
+let lastSig = '', lastName = '';
+function backUrl(){
+  const page = isSup ? 'supply.html' : isSec ? 'security.html' : 'safety.html';
+  try {
+    const t = new URL(qs.get('to') || '');
+    if (/^https?:$/.test(t.protocol) && /\/(safety|security|supply)\.html$/.test(t.pathname)) return t.origin + t.pathname;
+  } catch (e) {}
+  return new URL(page, location.href).href;
+}
+function sendSig(kind){
+  if (!lastSig) return;
+  const link = backUrl() + '#sg=' + encodeURIComponent(lastSig);
+  const what = role ? `결재 서명(${role})` : isSup ? '안전용품 수령 서명' : isSec ? '보안교육 서명' : '안전교육 서명';
+  const title = `[${what}] ${lastName}`;
+  const text = `${title}\n교육자 PC에서 아래 링크를 누르면 명단에 들어갑니다.`;
+  if (kind === 'copy') return copyText(`${text}\n${link}`, '복사되었습니다. 카톡·메신저 등에 붙여넣기 해서 교육자에게 보내 주세요.');
+  sendVia(kind, title, text, link);
+}
+document.getElementById('sendApps').innerHTML = sendButtons('sendSig');
 function back(){ $('result').hidden = true; $('form').hidden = false; $('qr').innerHTML = ''; }
 function finish(){ document.body.innerHTML = '<div class="msg">✅ 완료되었습니다.<br>창을 닫아도 됩니다.</div>'; }
 
