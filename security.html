@@ -50,7 +50,7 @@
     <tr><td class="vert">교육내용</td><td colspan="3"><textarea id="content" rows="22" placeholder="■ 대상 시스템 :&#10;■ 교육내용&#10;1. ..."></textarea></td></tr>
     <tr><td class="vert">교육사진</td><td colspan="3">
       <div class="photo-btns">
-        <label>📷 카메라 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this)"></label>
+        <label onclick="return photoCam(event)">📷 카메라 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this)"></label>
         <label>🖼 앨범에서 선택<input type="file" accept="image/*" multiple hidden onchange="addPhotos(this)"></label>
       </div>
       <div class="photos" id="photos"></div>
@@ -165,7 +165,7 @@ window.FORM = { key:"sec_", name:"보안교육일지",
   fileName: () => [fileMonth(), joinName("보안교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"sec" };
 </script>
-<script src="form.js?v=18"></script>
+<script src="form.js?v=19"></script>
 <script src="sig.js?v=19"></script>
 <script src="collect.js?v=19"></script>
 <script src="nav.js?v=18"></script>

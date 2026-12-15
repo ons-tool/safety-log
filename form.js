@@ -54,6 +54,49 @@ function renderPhotos(){
 }
 try{ const a=JSON.parse(localStorage.getItem(K('photos'))||'[]'); if(Array.isArray(a)&&a.length){ photos=a; setTimeout(renderPhotos,0); } }catch(e){}
 
+// 📷 카메라 촬영: 화면 안에서 카메라를 직접 띄움
+// (카톡·Teams 등 앱 안 브라우저는 capture 속성을 무시하고 앨범 선택만 보여 주므로)
+let pcStream=null;
+function photoCam(ev){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true; // 기본 동작(파일 선택)으로
+  ev.preventDefault();
+  let m=document.getElementById('photoCamPop');
+  if(!m){
+    m=document.createElement('div'); m.id='photoCamPop'; m.className='pop';
+    m.innerHTML=`<div class="mbox" style="text-align:center;width:min(560px,94vw)">
+      <div class="mtitle">📷 교육 사진 촬영</div>
+      <video id="pcVideo" playsinline autoplay muted style="width:100%;max-height:60vh;background:#000;border-radius:8px"></video>
+      <div id="pcMsg" style="font-size:13px;margin:6px 0;color:#b91c1c"></div>
+      <div id="pcCount" style="font-size:13px;color:#555"></div>
+      <div class="mbtns"><button class="ok" id="pcShot" onclick="photoCamShot()">📸 촬영</button><button onclick="photoCamClose()">닫기</button></div>
+      <label style="display:block;margin-top:8px;font-size:13px;color:#555;text-decoration:underline;cursor:pointer">카메라가 안 나오면: 휴대폰 카메라 앱으로 찍기<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this);photoCamClose()"></label>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  m.hidden=false; document.getElementById('pcMsg').textContent=''; document.getElementById('pcCount').textContent='';
+  document.getElementById('pcShot').disabled=true;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
+    .then(s=>{ pcStream=s; const v=document.getElementById('pcVideo'); v.srcObject=s; v.play().catch(()=>{}); document.getElementById('pcShot').disabled=false; })
+    .catch(e=>{ document.getElementById('pcMsg').textContent = /KAKAOTALK|NAVER|Instagram|FBAN|Line\/|Teams/i.test(navigator.userAgent)
+      ? '❌ 앱 안의 브라우저에서는 카메라를 쓸 수 없습니다. 메뉴 → [다른 브라우저로 열기] 또는 아래 [휴대폰 카메라 앱으로 찍기]를 이용하세요.'
+      : (e.name==='NotAllowedError' ? '❌ 카메라 권한이 거부되었습니다. 주소창 왼쪽 아이콘 → 권한 → 카메라 [허용] 후 다시 시도하거나 아래 링크를 이용하세요.'
+        : e.name==='NotFoundError' ? '❌ 연결된 카메라가 없습니다.' : '❌ 카메라를 열 수 없습니다. 아래 [휴대폰 카메라 앱으로 찍기]를 이용하세요.'); });
+  return false;
+}
+function photoCamShot(){
+  const v=document.getElementById('pcVideo'); if(!v.videoWidth) return;
+  const s=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+  const c=document.createElement('canvas'); c.width=Math.round(v.videoWidth*s); c.height=Math.round(v.videoHeight*s);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  photos.push(c.toDataURL('image/jpeg',0.8)); renderPhotos();
+  const n=document.getElementById('pcCount'); n.dataset.n=(+n.dataset.n||0)+1; n.textContent=`✅ ${n.dataset.n}장 추가됨 · 계속 찍거나 [닫기]`;
+  v.style.opacity=.3; setTimeout(()=>v.style.opacity=1,120);
+}
+function photoCamClose(){
+  if(pcStream){ pcStream.getTracks().forEach(t=>t.stop()); pcStream=null; }
+  const m=document.getElementById('photoCamPop'); if(m){ m.hidden=true; document.getElementById('pcCount').dataset.n=0; }
+}
+
 // 서명: [서명하기] 버튼 → 팝업에서 서명 → 칸에 이미지로 삽입
 const pad=document.getElementById('pad'), pctx=pad.getContext('2d');
 let target=null, drawn=false;

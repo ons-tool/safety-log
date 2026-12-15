@@ -43,7 +43,7 @@
   <div class="sub-hint" id="prevInfo" data-html2canvas-ignore></div>
   <div class="ltitle" style="margin-top:14px">■ 사진 <span class="sub-hint" id="photoCnt" style="font-weight:400"></span></div>
   <div class="photo-btns">
-    <label>📷 카메라 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this)"></label>
+    <label onclick="return photoCam(event)">📷 카메라 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this)"></label>
     <label>🖼 앨범에서 선택 (여러 장)<input type="file" accept="image/*" multiple hidden onchange="addPhotos(this)"></label>
   </div>
   <div class="photos" id="photos"></div>
@@ -356,7 +356,7 @@ window.FORM = { key:"sup_", name:"안전용품지급대장", ids:["date","team"]
   exportExtra: () => ({ items: supItems }),
   importExtra: e => { if (Array.isArray(e.items) && e.items.length) { supItems = e.items.filter(it => it && /^[a-z0-9]{1,8}$/.test(it.id) && it.name).map(it => ({ id: it.id, name: String(it.name), qty: +it.qty || 0 })); saveItems(); renderSupHead(); } }, onSigned: supOnSigned, updateTotals: supTotals, signExtra: supSignExtra };
 </script>
-<script src="form.js?v=18"></script>
+<script src="form.js?v=19"></script>
 <script src="sig.js?v=19"></script>
 <script src="collect.js?v=19"></script>
 <script>
