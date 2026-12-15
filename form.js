@@ -19,29 +19,40 @@ try{ const o=JSON.parse(localStorage.getItem(K('safetyLog'))||'{}'); ids.forEach
 ids.forEach(i=>document.getElementById(i).addEventListener('input',save));
 function resetAll(){
   if(!confirm('입력 내용과 참석자 명단·서명을 모두 지울까요? (진행 중인 서명 링크도 새로 바뀝니다)')) return;
-  ['safetyLog','signSession','attRows'].forEach(k=>{ try{ localStorage.removeItem(K(k)); }catch(e){} });
+  ['safetyLog','signSession','attRows','photos'].forEach(k=>{ try{ localStorage.removeItem(K(k)); }catch(e){} });
   location.reload();
 }
 
 // 사진: 용량 줄이기 위해 1280px로 축소
 function addPhotos(input){
-  [...input.files].forEach(f=>{
-    const img=new Image();
+  const files=[...input.files]; input.value='';
+  if(!files.length) return;
+  let fail=0;
+  const next=i=>{
+    if(i>=files.length){ if(fail) alert(`사진 ${fail}장을 읽지 못했습니다.\n· 아이폰: 설정 > 카메라 > 포맷 > '높은 호환성'으로 바꾸거나\n· [🖼 앨범에서 선택]으로 다시 넣어 주세요.`); return; }
+    const f=files[i], url=URL.createObjectURL(f), img=new Image();
     img.onload=()=>{
-      const s=Math.min(1,1280/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=img.width*s; c.height=img.height*s;
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      photos.push(c.toDataURL('image/jpeg',0.8)); renderPhotos(); URL.revokeObjectURL(img.src);
+      try{
+        const s=Math.min(1,1280/Math.max(img.width,img.height));
+        const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        photos.push(c.toDataURL('image/jpeg',0.8)); renderPhotos();
+      }catch(e){ fail++; }
+      URL.revokeObjectURL(url); next(i+1);
     };
-    img.src=URL.createObjectURL(f);
-  });
-  input.value='';
+    img.onerror=()=>{ fail++; URL.revokeObjectURL(url); next(i+1); };
+    img.src=url;
+  };
+  next(0);
 }
+// 사진도 브라우저에 저장: 휴대폰은 카메라 앱을 여는 동안 브라우저 탭이 새로 고쳐지는 경우가 있음
+function savePhotos(){ try{ localStorage.setItem(K('photos'),JSON.stringify(photos)); }catch(e){ try{ localStorage.removeItem(K('photos')); }catch(_){} } }
 function renderPhotos(){
   document.getElementById('photos').innerHTML = photos.map((p,i)=>
     `<figure><img src="${p}"><button class="del" onclick="photos.splice(${i},1);renderPhotos()">×</button></figure>`).join('');
-  updateTotals();
+  savePhotos(); updateTotals();
 }
+try{ const a=JSON.parse(localStorage.getItem(K('photos'))||'[]'); if(Array.isArray(a)&&a.length){ photos=a; setTimeout(renderPhotos,0); } }catch(e){}
 
 // 서명: [서명하기] 버튼 → 팝업에서 서명 → 칸에 이미지로 삽입
 const pad=document.getElementById('pad'), pctx=pad.getContext('2d');

@@ -53,7 +53,7 @@ function shareTo(kind) {
 }
 function copyLink() { shareTo('copy'); } // 예전 화면 호환
 function shareLink() { shareTo('device'); }
-(() => { const el = document.getElementById('shareApps'); if (el) el.innerHTML = sendButtons('shareTo'); })();
+(() => { const el = document.getElementById('shareApps'); if (el) el.innerHTML = sendButtons('shareTo', true); })();
 
 // ── 서명 QR 스캔 ──
 let camStream = null, scanTimer = null, lastText = '', msgHold = 0;

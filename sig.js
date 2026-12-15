@@ -140,11 +140,12 @@ async function sendVia(kind, title, text, url) {
   copyText(all, '복사되었습니다. 카톡·메신저 등에 붙여넣기 해서 보내 주세요.');
 }
 // 버튼 묶음 HTML (getMsg() → {title, text, url})
-function sendButtons(fnName) {
+// short=true: 공유·복사만 (교육자 서명 링크 창)
+function sendButtons(fnName, short) {
   return `<div class="send-apps">`
-    + `<button type="button" onclick="${fnName}('device')">📱 공유(카톡 등)</button>`
-    + `<button type="button" onclick="${fnName}('teams')">💬 Teams</button>`
-    + (IS_MOBILE ? `<button type="button" onclick="${fnName}('sms')">✉️ 문자</button>` : '')
-    + `<button type="button" onclick="${fnName}('mail')">📧 메일</button>`
+    + `<button type="button" onclick="${fnName}('device')">📱 공유</button>`
+    + (short ? '' : `<button type="button" onclick="${fnName}('teams')">💬 Teams</button>`
+      + (IS_MOBILE ? `<button type="button" onclick="${fnName}('sms')">✉️ 문자</button>` : '')
+      + `<button type="button" onclick="${fnName}('mail')">📧 메일</button>`)
     + `<button type="button" onclick="${fnName}('copy')">📋 복사</button></div>`;
 }
