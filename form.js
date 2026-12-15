@@ -56,6 +56,26 @@ try{ const a=JSON.parse(localStorage.getItem(K('photos'))||'[]'); if(Array.isArr
 
 // 📷 카메라 촬영: 화면 안에서 카메라를 직접 띄움
 // (카톡·Teams 등 앱 안 브라우저는 capture 속성을 무시하고 앨범 선택만 보여 주므로)
+// 카메라를 못 열 때 안내: 앱 안 브라우저면 외부 브라우저로 여는 버튼, 아니면 기종별 권한 설정 방법
+const CAM_UA=navigator.userAgent, CAM_IOS=/iPhone|iPad|iPod/i.test(CAM_UA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(CAM_UA)), CAM_AND=/Android/i.test(CAM_UA);
+const CAM_INAPP=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Teams|SamsungBrowser\/[\d.]+ .*wv|; wv\)|DaumApps|everytimeApp|Whale\/[\d.]+.*inapp/i.test(CAM_UA) || (CAM_IOS && !/Safari\//.test(CAM_UA));
+function openOutside(){
+  const url=location.href;
+  if(/KAKAOTALK/i.test(CAM_UA)) return location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
+  if(CAM_AND) return location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+  copyText(url,'주소가 복사되었습니다.\nSafari를 열고 주소창에 붙여넣기 해 주세요.');
+}
+function camHelp(e){
+  if(CAM_INAPP || (e && e.name==='NotAllowedError' && !CAM_IOS && !/Chrome\/|SamsungBrowser/i.test(CAM_UA)))
+    return `❌ 카톡·Teams 등 <b>앱 안의 브라우저</b>에서는 카메라를 쓸 수 없습니다.<br>
+      <button type="button" class="ok" style="margin:8px 0" onclick="openOutside()">🌐 ${CAM_IOS&&!/KAKAOTALK/i.test(CAM_UA)?'주소 복사 → Safari에서 열기':'크롬(기본 브라우저)으로 열기'}</button><br>
+      <span style="color:#555">※ 다른 브라우저에서는 이 화면에 입력한 내용이 보이지 않습니다. 사진은 그 브라우저에서 찍어 주세요.</span>`;
+  if(e && e.name==='NotAllowedError') return CAM_IOS
+    ? `❌ 카메라 권한이 꺼져 있습니다.<div style="text-align:left;color:#333;margin-top:6px">① 주소창 왼쪽 <b>가가(ᴀA)</b> 버튼 → <b>웹 사이트 설정</b> → <b>카메라: 허용</b><br>② 안 되면 아이폰 <b>설정</b> → <b>Safari</b> → <b>카메라</b> → <b>허용</b><br>③ 페이지를 새로 고친 뒤 다시 [📷 카메라 촬영]</div>`
+    : `❌ 카메라 권한이 꺼져 있습니다.<div style="text-align:left;color:#333;margin-top:6px">① 주소창 왼쪽 <b>자물쇠(또는 ⚙) 아이콘</b> → <b>권한</b>(또는 사이트 설정) → <b>카메라: 허용</b><br>② 안 되면 휴대폰 <b>설정</b> → <b>애플리케이션</b> → <b>Chrome</b>(또는 삼성 인터넷) → <b>권한</b> → <b>카메라: 허용</b><br>③ 페이지를 새로 고친 뒤 다시 [📷 카메라 촬영]</div>`;
+  if(e && e.name==='NotFoundError') return '❌ 연결된 카메라가 없습니다.';
+  return '❌ 카메라를 열 수 없습니다. 아래 링크로 사진을 넣어 주세요.';
+}
 let pcStream=null;
 function photoCam(ev){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true; // 기본 동작(파일 선택)으로
@@ -69,7 +89,7 @@ function photoCam(ev){
       <div id="pcMsg" style="font-size:13px;margin:6px 0;color:#b91c1c"></div>
       <div id="pcCount" style="font-size:13px;color:#555"></div>
       <div class="mbtns"><button class="ok" id="pcShot" onclick="photoCamShot()">📸 촬영</button><button onclick="photoCamClose()">닫기</button></div>
-      <label style="display:block;margin-top:8px;font-size:13px;color:#555;text-decoration:underline;cursor:pointer">카메라가 안 나오면: 휴대폰 카메라 앱으로 찍기<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this);photoCamClose()"></label>
+      <label style="display:block;margin-top:8px;font-size:13px;color:#555;text-decoration:underline;cursor:pointer">카메라가 안 나오면: 사진 넣기 (뜨는 창에서 '카메라' 선택)<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this);photoCamClose()"></label>
     </div>`;
     document.body.appendChild(m);
   }
@@ -77,10 +97,7 @@ function photoCam(ev){
   document.getElementById('pcShot').disabled=true;
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
     .then(s=>{ pcStream=s; const v=document.getElementById('pcVideo'); v.srcObject=s; v.play().catch(()=>{}); document.getElementById('pcShot').disabled=false; })
-    .catch(e=>{ document.getElementById('pcMsg').textContent = /KAKAOTALK|NAVER|Instagram|FBAN|Line\/|Teams/i.test(navigator.userAgent)
-      ? '❌ 앱 안의 브라우저에서는 카메라를 쓸 수 없습니다. 메뉴 → [다른 브라우저로 열기] 또는 아래 [휴대폰 카메라 앱으로 찍기]를 이용하세요.'
-      : (e.name==='NotAllowedError' ? '❌ 카메라 권한이 거부되었습니다. 주소창 왼쪽 아이콘 → 권한 → 카메라 [허용] 후 다시 시도하거나 아래 링크를 이용하세요.'
-        : e.name==='NotFoundError' ? '❌ 연결된 카메라가 없습니다.' : '❌ 카메라를 열 수 없습니다. 아래 [휴대폰 카메라 앱으로 찍기]를 이용하세요.'); });
+    .catch(e=>{ document.getElementById('pcMsg').innerHTML=camHelp(e); });
   return false;
 }
 function photoCamShot(){
