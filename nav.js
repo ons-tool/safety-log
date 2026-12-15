@@ -62,3 +62,20 @@
   window.openLinks = () => { render(); pop.hidden = false; };
   render();
 })();
+
+// 휴대폰: 상단 탭은 짧은 이름, 상단 버튼은 자주 쓰는 3개 + [⋯ 더보기]로 펼치기
+(() => {
+  const SHORT = { '🏠 메인': '🏠', '🦺 안전교육일지': '안전교육', '🔒 보안교육일지': '보안교육', '🧰 안전용품 지급대장': '지급대장' };
+  document.querySelectorAll('.tabs a').forEach(a => {
+    const full = a.textContent.trim(), s = SHORT[full];
+    if (s) a.innerHTML = `<span class="tl">${full}</span><span class="ts">${s}</span>`;
+  });
+  const bar = document.querySelector('.tiles-bar'); if (!bar) return;
+  const KEEP = ['서명 링크', 'QR 스캔', 'PDF'];
+  bar.querySelectorAll('.tile').forEach(b => { if (!KEEP.some(k => b.textContent.includes(k))) b.classList.add('m-more'); });
+  bar.querySelectorAll('.grp').forEach(g => { if (!g.querySelector('.tile:not(.m-more)')) g.classList.add('m-more'); });
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'tile m-only';
+  more.innerHTML = '<i>⋯</i>더보기'; more.title = '저장·불러오기·메일 등 다른 기능';
+  more.onclick = () => { const on = bar.classList.toggle('m-open'); more.innerHTML = on ? '<i>▲</i>접기' : '<i>⋯</i>더보기'; };
+  const last = [...bar.querySelectorAll('.grp:not(.m-more) .row')].pop(); if (last) last.appendChild(more);
+})();

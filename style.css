@@ -227,3 +227,19 @@ table.item-edit .ie-qty { width:64px; text-align:right; }
   .tiles-bar .gl { margin-bottom:4px; }
 }
 @media (max-width:520px){ .bb-btn .bt { display:none; } .bb-btn { padding:5px 9px; font-size:15px; } .brandbar .bb-links { gap:6px; } }
+/* 휴대폰: 짧은 탭 이름 · 상단 버튼 3개 + 더보기 */
+.tabs .ts { display:none; }
+.tiles-bar .tile.m-only { display:none !important; }
+@media (max-width:600px){
+  .tabs .tl { display:none; } .tabs .ts { display:inline; }
+  .tabs a { font-size:14px; padding:10px 2px; }
+  .tiles-bar .tile.m-only { display:flex !important; }
+  .bar.tiles-bar:not(.m-open) .m-more { display:none !important; }
+  .bar.tiles-bar:not(.m-open) { flex-wrap:nowrap; gap:6px; }
+  .bar.tiles-bar:not(.m-open) .gl { display:none; }
+  .bar.tiles-bar:not(.m-open) .grp { flex:1 1 auto; }
+  .bar.tiles-bar:not(.m-open) .row { width:100%; }
+  .bar.tiles-bar:not(.m-open) .tile { flex:1; width:auto !important; min-width:0; }
+  .bar.tiles-bar.m-open .m-only { order:99; }
+}
+.pdf-mode .m-only { display:none !important; }
