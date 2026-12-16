@@ -149,3 +149,27 @@ function sendButtons(fnName, short) {
       + `<button type="button" onclick="${fnName}('mail')">📧 메일</button>`)
     + `<button type="button" onclick="${fnName}('copy')">📋 복사</button></div>`;
 }
+
+// ── 짧은 서명 링크(#z=): 서명 데이터를 압축해서 링크 길이를 줄임 ──
+// 구성: [머리글 길이 1바이트][머리글 SG2|세션|이름|소속|사번(|역할)|][획 원본 바이트] → deflate → base64url
+const ZIP_OK = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+function b64u(bytes) { let s = ''; bytes.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function zipSig(text) {
+  if (!ZIP_OK) return '';
+  try {
+    const i = text.lastIndexOf('|'), head = new TextEncoder().encode(text.slice(0, i + 1));
+    if (head.length > 255) return '';
+    const raw = fromB64(text.slice(i + 1)), buf = new Uint8Array(1 + head.length + raw.length);
+    buf[0] = head.length; buf.set(head, 1); for (let k = 0; k < raw.length; k++) buf[1 + head.length + k] = raw.charCodeAt(k);
+    const out = await new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+    return b64u(new Uint8Array(out));
+  } catch (e) { return ''; }
+}
+async function unzipSig(z) {
+  try {
+    const bin = fromB64(z), u = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const b = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    const n = b[0], head = new TextDecoder().decode(b.subarray(1, 1 + n));
+    return head + b64u(b.subarray(1 + n));
+  } catch (e) { return ''; }
+}

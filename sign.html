@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교육 참석 서명</title>
-<script src="vendor/qrcode-generator.min.js?v=18"></script>
-<script src="sig.js?v=19"></script>
+<script src="vendor/qrcode-generator.min.js?v=21"></script>
+<script src="sig.js?v=21"></script>
 <style>
   body { margin:0; background:#fffaf5; font-family:"Malgun Gothic",sans-serif; color:#1c1917; }
   /* 세이프티 오렌지 머리 줄무늬 (완료 화면에서도 유지되도록 body에 붙임) */
@@ -138,7 +138,7 @@ function submit(){
   $('qr').innerHTML = '';
   if (typeof drawQR !== 'function' || typeof qrcode !== 'function')
     return alert('화면 파일이 예전 버전으로 남아 있습니다. 페이지를 새로고침한 뒤 다시 서명해 주세요.');
-  lastSig = text; lastName = name;
+  lastSig = text; lastName = name; lastZip = ''; if (typeof zipSig === 'function') zipSig(text).then(z => { if (lastSig === text) lastZip = z; });
   try { drawQR($('qr'), text, Math.min(innerWidth - 56, 420)); }
   catch(e){
     if (/overflow|length/i.test(String(e))) return alert('서명이 너무 복잡합니다. 조금 간단하게 다시 서명해 주세요.');
@@ -149,18 +149,22 @@ function submit(){
 }
 // 📤 교육자에게 보내기: 서명 데이터를 링크의 # 뒤에 담아 메신저로 공유 → 교육자가 PC에서 클릭(또는 붙여넣기)하면 명단에 입력
 // to= 가 있으면 교육자가 작성 중인 화면(예: 사내 Playground)으로, 없으면 이 사이트의 양식 화면으로 돌아감
-let lastSig = '', lastName = '';
+let lastSig = '', lastName = '', lastZip = '';
 function backUrl(){
   const page = isSup ? 'supply.html' : isSec ? 'security.html' : 'safety.html';
   try {
-    const t = new URL(qs.get('to') || '');
+    // 짧은 형식: to=호스트/경로/ (https, 양식 페이지는 f= 로 결정) · 예전 형식: to=https://…/safety.html
+    let to = qs.get('to') || '';
+    if (to && !/^https?:\/\//.test(to)) to = 'https://' + to;
+    const t = new URL(to);
     if (/^https?:$/.test(t.protocol) && /\/(safety|security|supply)\.html$/.test(t.pathname)) return t.origin + t.pathname;
+    if (/^https?:$/.test(t.protocol) && /\/$/.test(t.pathname) && !t.search && !t.hash) return t.origin + t.pathname + page;
   } catch (e) {}
   return new URL(page, location.href).href;
 }
 function sendSig(kind){
   if (!lastSig) return;
-  const link = backUrl() + '#sg=' + encodeURIComponent(lastSig);
+  const link = backUrl() + (lastZip ? '#z=' + lastZip : '#sg=' + encodeURIComponent(lastSig));
   const what = role ? `결재 서명(${role})` : isSup ? '안전용품 수령 서명' : isSec ? '보안교육 서명' : '안전교육 서명';
   const title = `[${what}] ${lastName}`;
   const text = `${title}\n교육자 PC에서 아래 링크를 누르면 명단에 들어갑니다.`;

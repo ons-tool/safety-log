@@ -243,3 +243,7 @@ table.item-edit .ie-qty { width:64px; text-align:right; }
   .bar.tiles-bar.m-open .m-only { order:99; }
 }
 .pdf-mode .m-only { display:none !important; }
+/* 서명 링크 창: 공유·복사 / 새 링크·스캔 / 닫기 */
+.mbtns.share5 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mbtns.share5 button { padding:12px 6px; }
+.mbtns.share5 button:last-child { grid-column:1 / -1; }

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=18"></script>
+<script src="vendor/qrcode-generator.min.js?v=21"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
@@ -84,9 +84,7 @@
     <div class="mtitle" id="shareTitle">🔗 휴대폰으로 QR을 찍어 서명</div>
     <div id="qr" style="display:inline-block;margin:8px auto"></div>
     <div id="shareUrl" style="word-break:break-all;font-size:13px;margin:8px 0"></div>
-    <div id="shareApps"></div>
-    <div class="mbtns"><button onclick="newSession(true)">새 서명 링크 발급</button><button class="ok" onclick="closePop('shareModal');openScan()">📷 스캔 시작</button></div>
-    <div class="mbtns"><button onclick="closePop('shareModal')">닫기</button></div>
+    <div class="mbtns share5"><button class="ok" onclick="shareTo('device')">📤 공유</button><button onclick="shareTo('copy')">📋 복사</button><button onclick="newSession(true)">🔄 새 서명 링크 발급</button><button class="ok" onclick="closePop('shareModal');openScan()">📷 스캔 시작</button><button onclick="closePop('shareModal')">닫기</button></div>
   </div>
 </div>
 <div class="pop" id="guideModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -169,11 +167,11 @@ window.FORM = { key:"", name:"안전교육일지",
   fileName: () => [fileMonth(), joinName("안전교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"" };
 </script>
-<script src="form.js?v=20"></script>
-<script src="sig.js?v=19"></script>
-<script src="collect.js?v=19"></script>
+<script src="form.js?v=21"></script>
+<script src="sig.js?v=21"></script>
+<script src="collect.js?v=21"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="merge.js?v=18"></script>
-<script src="nav.js?v=19"></script>
+<script src="merge.js?v=21"></script>
+<script src="nav.js?v=21"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ try{ const o=JSON.parse(localStorage.getItem(K('safetyLog'))||'{}'); ids.forEach
 ids.forEach(i=>document.getElementById(i).addEventListener('input',save));
 function resetAll(){
   if(!confirm('입력 내용과 참석자 명단·서명을 모두 지울까요? (진행 중인 서명 링크도 새로 바뀝니다)')) return;
-  ['safetyLog','signSession','attRows','photos'].forEach(k=>{ try{ localStorage.removeItem(K(k)); }catch(e){} });
+  ['safetyLog','signSession','attRows','photos','appr'].forEach(k=>{ try{ localStorage.removeItem(K(k)); }catch(e){} });
   location.reload();
 }
 
@@ -135,8 +135,9 @@ function setSigImg(box, src){
   const appr=box.closest('.appr td.sign');
   box.innerHTML=`<img src="${src}" title="${appr?'눌러서 서명 지우기':'눌러서 다시 서명'}">`;
   box.querySelector('img').onclick = appr
-    ? function(){ if(confirm(`${appr.dataset.role} 결재 서명을 지우고 다시 받을까요?`)) appr.innerHTML=apprCell(appr.dataset.role); }
+    ? function(){ if(confirm(`${appr.dataset.role} 결재 서명을 지우고 다시 받을까요?`)){ appr.innerHTML=apprCell(appr.dataset.role); saveAppr(); } }
     : function(){ openSig(this.parentNode); };
+  if(appr) saveAppr();
   if(!appr && typeof saveRows==='function'){ updateCount(); saveRows(); }
 }
 (()=>{ let on=false;
@@ -201,6 +202,17 @@ function delLastRow(){
   delRow(rows[rows.length-1]);
 }
 document.querySelectorAll('.appr .sign').forEach(td=>td.innerHTML=apprCell(td.dataset.role));
+// 결재 서명도 브라우저에 저장 → 새로고침해도 유지, 받은 링크를 다른 탭에서 열어도 이 탭에 반영
+function saveAppr(){ try{ localStorage.setItem(K('appr'),JSON.stringify(apprSigs())); }catch(e){} }
+function restoreAppr(o){
+  document.querySelectorAll('.appr td.sign').forEach(td=>{
+    const src=o&&o[td.dataset.role], img=td.querySelector('img');
+    if(src){ if(!img||img.src!==src){ td.innerHTML=apprCell(td.dataset.role); setSigImg(td.querySelector('.sigbox'),src); } }
+    else if(img) td.innerHTML=apprCell(td.dataset.role);
+  });
+}
+try{ const o=JSON.parse(localStorage.getItem(K('appr'))||'{}'); if(o&&typeof o==='object') restoreAppr(o); }catch(e){}
+window.addEventListener('storage',e=>{ if(e.key===K('appr')){ try{ restoreAppr(JSON.parse(e.newValue||'{}')); }catch(err){} } });
 for(let i=0;i<ROWS_DEFAULT;i++) addRow();
 
 // 날짜: 달력 선택 → "2026년 10월 12일" 표시 (#dateText와 .dateText 모두)
@@ -325,7 +337,7 @@ function applyDraft(mode){
   while(rows.length<ROWS_DEFAULT) rows.push({});
   restoreRows(rows); saveRows();
   document.querySelectorAll('.appr td.sign').forEach(td=>{ td.innerHTML=apprCell(td.dataset.role);
-    const src=keep && d.appr && d.appr[td.dataset.role]; if(src) setSigImg(td.querySelector('.sigbox'),src); });
+    const src=keep && d.appr && d.appr[td.dataset.role]; if(src) setSigImg(td.querySelector('.sigbox'),src); }); saveAppr();
   photos=keep && Array.isArray(d.photos) ? d.photos.slice() : []; renderPhotos();
   alert(keep ? '작성본을 불러왔습니다. 이어서 추가·수정할 수 있습니다.'
     : '교육 내용과 명단만 불러왔습니다. (서명·결재·사진은 비우고 날짜는 오늘로 바꿈)\n새로 서명을 받아 주세요.');

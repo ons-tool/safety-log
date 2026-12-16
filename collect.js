@@ -30,7 +30,7 @@ function signUrl(role) {
   return new URL(`sign.html?s=${sessionId}` + (FORM.signParam ? `&f=${FORM.signParam}` : '')
     + (role ? `&r=${encodeURIComponent(role)}` : '')
     + (typeof FORM.signExtra === 'function' ? FORM.signExtra() : '')
-    + (sameSite ? '' : '&to=' + encodeURIComponent(location.origin + location.pathname)), sameSite ? location.href : SIGN_HOME).href;
+    + (sameSite ? '' : '&to=' + (location.host + location.pathname.replace(/[^/]*$/, ''))), sameSite ? location.href : SIGN_HOME).href;
 }
 function openShare(role) {
   shareRole = role === '담당' || role === '팀장' ? role : '';
@@ -239,16 +239,20 @@ function fillAbsent() {
 // ── 휴대폰에서 [📤 교육자에게 보내기]로 받은 서명 링크 (…#sg=서명데이터) ──
 // 데이터는 주소의 # 뒤에 있어 서버로 전송되지 않고, 이 브라우저에서만 읽어 명단에 넣음
 const SG_RE = /[#&]sg=([A-Za-z0-9%._~!*'()-]+)/g;
-function applySigLinks(text) {
-  const found = [...String(text).matchAll(SG_RE)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return ''; } }).filter(Boolean);
-  const uniq = [...new Set(found)];
+const Z_RE = /[#&]z=([A-Za-z0-9_-]+)/g; // 압축된 짧은 링크
+async function applySigLinks(text) {
+  text = String(text);
+  const found = [...text.matchAll(SG_RE)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return ''; } });
+  for (const m of text.matchAll(Z_RE)) found.push(await unzipSig(m[1]));
+  const uniq = [...new Set(found.filter(Boolean))];
   return { count: uniq.length, results: uniq.map(t => applySig(t)) };
 }
-(() => {
-  if (!/[#&]sg=/.test(location.hash)) return;
-  const { results } = applySigLinks(location.hash);
+(async () => {
+  if (!/[#&](sg|z)=/.test(location.hash)) return;
+  const hash = location.hash;
   history.replaceState(null, '', location.pathname + location.search); // 주소창에서 서명 데이터 지움
-  setTimeout(() => alert(results.join('\n') + '\n\n(같은 일지가 다른 탭에도 열려 있다면 그 탭은 자동으로 최신 명단으로 바뀝니다)'), 300);
+  const { results } = await applySigLinks(hash);
+  setTimeout(() => alert((results.length ? results.join('\n') : '⚠️ 서명 링크를 읽지 못했습니다. 링크가 잘리지 않았는지 확인해 주세요.') + '\n\n(같은 일지가 다른 탭에도 열려 있다면 그 탭은 자동으로 최신 명단으로 바뀝니다)'), 300);
 })();
 // 여러 사람 것을 한 번에: 메신저 대화를 통째로 복사해 붙여넣기
 function openPasteSig() {
@@ -256,8 +260,8 @@ function openPasteSig() {
   document.getElementById('pasteModal').hidden = false;
   setTimeout(() => document.getElementById('pasteBox').focus(), 50);
 }
-function applyPaste() {
-  const { count, results } = applySigLinks(document.getElementById('pasteBox').value);
+async function applyPaste() {
+  const { count, results } = await applySigLinks(document.getElementById('pasteBox').value);
   document.getElementById('pasteMsg').textContent = count ? `${count}건 처리\n` + results.join('\n') : '⚠️ 붙여 넣은 내용에서 서명 링크를 찾지 못했습니다. 참석자가 [📤 교육자에게 보내기]로 보낸 메시지를 복사해 주세요.';
   if (count) document.getElementById('pasteBox').value = '';
 }
