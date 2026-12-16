@@ -246,4 +246,9 @@ table.item-edit .ie-qty { width:64px; text-align:right; }
 /* 서명 링크 창: 공유·복사 / 새 링크·스캔 / 닫기 */
 .mbtns.share5 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .mbtns.share5 button { padding:12px 6px; }
-.mbtns.share5 button:last-child { grid-column:1 / -1; }
+/* 💾 저장 선택 창 */
+.save-pick { display:grid; gap:8px; margin-top:6px; }
+.save-pick button { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:12px 14px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; text-align:left; cursor:pointer; font-size:15px; }
+.save-pick button:hover { border-color:var(--orange-m,#f97316); background:#fffbf5; }
+.save-pick span { font-size:12.5px; color:#666; }
+.pdf-sheet .pdf-line { min-height:1.5em; }

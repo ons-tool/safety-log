@@ -237,7 +237,8 @@ function fileName(){
 }
 
 // PDF: 화면 크기와 무관하게 A4 폭(194mm≈733px)의 복제본을 만들어 변환
-async function makePdf(){
+// 화면 → A4 폭 복제본 (PDF·JPG 공통)
+function buildSheet(){
   const doc=document.getElementById('doc'), clone=doc.cloneNode(true);
   clone.removeAttribute('id'); clone.classList.add('pdf-mode','pdf-sheet');
   // 복제본 안의 id 제거 (원본 명단 등과 겹쳐 저장·집계 코드가 복제본을 읽지 않도록)
@@ -248,21 +249,60 @@ async function makePdf(){
     const o=src[i];
     if(['file','date'].includes(o.type)) return el.remove();
     if(o.type==='checkbox'){ const t=document.createElement('span'); t.className='pdf-val'; t.textContent=o.checked?'✔':''; return el.replaceWith(t); }
-    const t=document.createElement(o.tagName==='TEXTAREA'?'div':'span');
-    t.className=o.tagName==='TEXTAREA'?'pdf-text':'pdf-val'; t.textContent=o.value;
+    if(o.tagName==='TEXTAREA'){
+      // 긴 글: 줄마다 따로 두어 PDF 페이지 경계에서 글자가 반으로 잘리지 않고 다음 장으로 넘어가게 함
+      const t=document.createElement('div'); t.className='pdf-text';
+      o.value.split('\n').forEach(line=>{ const l=document.createElement('div'); l.className='pdf-line'; l.textContent=line||'\u00a0'; t.appendChild(l); });
+      return el.replaceWith(t);
+    }
+    const t=document.createElement('span'); t.className='pdf-val'; t.textContent=o.value;
     if(el.style.width) t.style.display='inline-block', t.style.minWidth=el.style.width;
     el.replaceWith(t);
   });
   const wrap=document.createElement('div'); wrap.style.cssText='position:absolute;left:0;top:0;width:733px;z-index:-1';
-  const sx=scrollX, sy=scrollY; scrollTo(0,0);
   wrap.appendChild(clone); document.body.appendChild(wrap);
+  return {clone,wrap};
+}
+async function makePdf(){
+  const sx=scrollX, sy=scrollY; scrollTo(0,0);
+  const {clone,wrap}=buildSheet();
   try{
     return await html2pdf().set({
       margin:8, filename:fileName(), image:{type:'jpeg',quality:0.95},
       html2canvas:{scale:2, width:733, windowWidth:733, scrollX:0, scrollY:0, x:0, y:0}, jsPDF:{unit:'mm',format:'a4'},
-      pagebreak:{mode:['css','legacy'], before:'.page2', avoid:['tr','figure','.att tr']}
+      pagebreak:{mode:['css','legacy'], before:'.page2', avoid:['tr','figure','.att tr','.pdf-line']}
     }).from(clone).outputPdf('blob');
   } finally { wrap.remove(); scrollTo(sx,sy); }
+}
+
+// 🖼 이미지(.jpg) 저장: 교육일지 / 참석자 명단을 따로 (지급대장은 한 장)
+function downloadBlob(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+async function sheetJpg(el){
+  // html2pdf 묶음 안의 html2canvas 사용
+  const c=await html2pdf().set({html2canvas:{scale:2,backgroundColor:'#fff',width:733,windowWidth:733,scrollX:0,scrollY:0,x:0,y:0}}).from(el).toCanvas().get('canvas');
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
+}
+async function saveJpg(){
+  if(typeof html2pdf!=='function') return alert('이미지 저장 기능을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');
+  const base=fileName().replace(/\.pdf$/,''), sx=scrollX, sy=scrollY; scrollTo(0,0);
+  const files=[];
+  try{
+    const p2sel=FORM.key==='sup_'?null:'.page2';
+    const {clone,wrap}=buildSheet(); const page2=p2sel&&clone.querySelector(p2sel);
+    if(page2){
+      const list=clone.cloneNode(false); list.style.padding='16px 12px'; list.appendChild(page2); // 명단만 따로
+      page2.style.marginTop='0';
+      files.push([await sheetJpg(clone), `${base}_교육일지.jpg`]);
+      clone.replaceWith(list);
+      files.push([await sheetJpg(list), `${base}_참석자명단.jpg`]);
+    } else files.push([await sheetJpg(clone), `${base}.jpg`]);
+    wrap.remove();
+  } finally { scrollTo(sx,sy); }
+  for(const [b,n] of files){ downloadBlob(b,n); await new Promise(r=>setTimeout(r,600)); }
+  setTimeout(()=>alert(`이미지로 저장했습니다.\n${files.map(f=>f[1]).join('\n')}\n\n※ 이미지 파일은 [📂 불러오기]로 다시 열 수 없습니다. 이어서 작성하려면 작성본(.json)도 저장해 두세요.`),300);
 }
 
 async function savePdf(){
@@ -298,7 +338,8 @@ function collectDraft(){
   return { type:'safety-log-draft', v:1, form:FORM.key||'', formName:FORM.name, savedAt:new Date().toISOString(),
     fields, rows, appr:apprSigs(), photos:photos.slice(), extra: typeof FORM.exportExtra==='function' ? FORM.exportExtra() : null };
 }
-function saveDraft(){
+function saveDraft(){ document.getElementById('saveModal').hidden=false; }
+function saveDraftJson(){
   const d=collectDraft(), t=new Date(), p=n=>String(n).padStart(2,'0');
   const name=`${fileName().replace(/\.pdf$/,'')}_작성본_${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}-${p(t.getHours())}${p(t.getMinutes())}.json`;
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})); a.download=name;
@@ -338,7 +379,7 @@ function applyDraft(mode){
   restoreRows(rows); saveRows();
   document.querySelectorAll('.appr td.sign').forEach(td=>{ td.innerHTML=apprCell(td.dataset.role);
     const src=keep && d.appr && d.appr[td.dataset.role]; if(src) setSigImg(td.querySelector('.sigbox'),src); }); saveAppr();
-  photos=keep && Array.isArray(d.photos) ? d.photos.slice() : []; renderPhotos();
+  photos=keep && Array.isArray(d.photos) ? d.photos.slice() : []; renderPhotos(); if(window.fitTextareas) fitTextareas();
   alert(keep ? '작성본을 불러왔습니다. 이어서 추가·수정할 수 있습니다.'
     : '교육 내용과 명단만 불러왔습니다. (서명·결재·사진은 비우고 날짜는 오늘로 바꿈)\n새로 서명을 받아 주세요.');
 }
@@ -355,4 +396,26 @@ function applyDraft(mode){
   m.querySelector('#draftAll').onclick=()=>applyDraft('all');
   m.querySelector('#draftNoSig').onclick=()=>applyDraft('nosig');
   m.querySelector('#draftCancel').onclick=()=>{ pendingDraft=null; m.hidden=true; };
+})();
+
+// 💾 저장: 작성본(.json) 또는 이미지(.jpg) 선택
+(()=>{
+  const m=document.createElement('div'); m.className='pop'; m.id='saveModal'; m.hidden=true;
+  m.onclick=e=>{ if(e.target===m) m.hidden=true; };
+  const img = FORM.key==='sup_' ? '지급대장 한 장' : '교육일지 · 참석자 명단 2장';
+  m.innerHTML=`<div class="mbox" style="width:min(92vw,420px)"><div class="mtitle">💾 저장</div>
+    <div class="save-pick">
+      <button type="button" data-k="json"><b>📄 작성본 (.json)</b><span>나중에 [📂 불러오기]로 열어 이어서 작성</span></button>
+      <button type="button" data-k="jpg"><b>🖼 이미지 (.jpg)</b><span>${img} · 보관·공유용</span></button>
+    </div>
+    <div class="mbtns"><button type="button" data-k="close">닫기</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ m.hidden=true;
+    if(b.dataset.k==='json') saveDraftJson(); else if(b.dataset.k==='jpg') saveJpg(); });
+})();
+// 교육내용 등 긴 글 칸: 내용만큼 자동으로 늘어나 스크롤 없이 작성
+(()=>{
+  const fit=t=>{ t.style.height='auto'; t.style.height=Math.max(t.scrollHeight+2, t._minH||0)+'px'; };
+  document.querySelectorAll('#doc textarea').forEach(t=>{ t._minH=t.offsetHeight; fit(t); t.addEventListener('input',()=>fit(t)); });
+  window.fitTextareas=()=>document.querySelectorAll('#doc textarea').forEach(fit);
 })();

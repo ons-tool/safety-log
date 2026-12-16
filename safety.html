@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=21"></script>
+<script src="vendor/qrcode-generator.min.js?v=24"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
@@ -17,7 +17,7 @@
 <div class="bar tiles-bar">
   <div class="grp"><div class="gl"><b>1</b> 서명 받기</div><div class="row"><button class="tile p" onclick="openShare()" title="참석자가 휴대폰으로 찍을 서명 링크 QR 보여 주기·보내기"><i>🔗</i>서명 링크</button><button class="tile" onclick="openScan()" title="참석자 휴대폰의 서명 QR을 카메라로 읽어 명단에 입력"><i>📷</i>QR 스캔</button><button class="tile" onclick="openPasteSig()" title="참석자가 📤 보내기로 보낸 메시지를 붙여 넣어 한 번에 입력"><i>📋</i>붙여넣기</button></div></div>
   <span class="vsep"></span>
-  <div class="grp"><div class="gl"><b>2</b> 작성본</div><div class="row"><button class="tile" onclick="saveDraft()" title="작성 중인 내용(명단·서명·사진 포함)을 파일로 내려받기"><i>💾</i>저장</button><label class="tile" title="저장해 둔 작성본 파일을 열어 이어서 작성"><i>📂</i>불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></div>
+  <div class="grp"><div class="gl"><b>2</b> 작성본</div><div class="row"><button class="tile" onclick="saveDraft()" title="작성본(.json, 이어서 작성용) 또는 이미지(.jpg)로 저장"><i>💾</i>저장</button><label class="tile" title="저장해 둔 작성본 파일을 열어 이어서 작성"><i>📂</i>불러오기<input type="file" accept=".json,application/json" hidden onchange="openDraftFile(this)"></label></div></div>
   <span class="vsep"></span>
   <div class="grp"><div class="gl"><b>3</b> 제출</div><div class="row"><button class="tile" onclick="savePdf()" title="완성한 일지를 PDF로 저장"><i>📄</i>PDF</button><button class="tile" onclick="sendMail()" title="PDF를 메일로 보내기"><i>✉️</i>메일</button><button class="tile" onclick="openMerge()" title="여러 PDF(참석/미참석 등)를 한 파일로 합치기"><i>📑</i>합치기</button></div></div>
   <span class="vsep"></span>
@@ -84,7 +84,7 @@
     <div class="mtitle" id="shareTitle">🔗 휴대폰으로 QR을 찍어 서명</div>
     <div id="qr" style="display:inline-block;margin:8px auto"></div>
     <div id="shareUrl" style="word-break:break-all;font-size:13px;margin:8px 0"></div>
-    <div class="mbtns share5"><button class="ok" onclick="shareTo('device')">📤 공유</button><button onclick="shareTo('copy')">📋 복사</button><button onclick="newSession(true)">🔄 새 서명 링크 발급</button><button class="ok" onclick="closePop('shareModal');openScan()">📷 스캔 시작</button><button onclick="closePop('shareModal')">닫기</button></div>
+    <div class="mbtns share5"><button class="ok" onclick="shareTo('device')">📤 공유</button><button onclick="shareTo('copy')">📋 복사</button><button onclick="newSession(true)">🔄 새 서명 링크 발급</button><button class="ok" onclick="closePop('shareModal');openScan()">📷 스캔 시작</button><button onclick="closePop('shareModal');openPasteSig()">📋 붙여넣기</button><button onclick="closePop('shareModal')">닫기</button></div>
   </div>
 </div>
 <div class="pop" id="guideModal" hidden onclick="if(event.target===this)this.hidden=true">
@@ -167,11 +167,11 @@ window.FORM = { key:"", name:"안전교육일지",
   fileName: () => [fileMonth(), joinName("안전교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"" };
 </script>
-<script src="form.js?v=21"></script>
-<script src="sig.js?v=21"></script>
-<script src="collect.js?v=21"></script>
+<script src="form.js?v=24"></script>
+<script src="sig.js?v=24"></script>
+<script src="collect.js?v=24"></script>
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="merge.js?v=21"></script>
-<script src="nav.js?v=21"></script>
+<script src="merge.js?v=24"></script>
+<script src="nav.js?v=24"></script>
 </body>
 </html>
