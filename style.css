@@ -252,3 +252,12 @@ table.item-edit .ie-qty { width:64px; text-align:right; }
 .save-pick button:hover { border-color:var(--orange-m,#f97316); background:#fffbf5; }
 .save-pick span { font-size:12.5px; color:#666; }
 .pdf-sheet .pdf-line { min-height:1.5em; }
+/* 교육인원: 한 줄로 */
+.cnt-line { display:flex; align-items:center; gap:3px; white-space:nowrap; }
+.cnt-line input { text-align:center; flex:none; padding:2px 0; }
+.cnt-line .abs-why, .cnt-line .pdf-val:last-of-type { flex:1 1 auto; min-width:0; text-align:left; }
+.pdf-sheet .cnt-line .pdf-val { display:inline-block; text-align:center; overflow:hidden; text-overflow:ellipsis; }
+.pdf-sheet .cnt-line .pdf-val:last-of-type { text-align:left; white-space:nowrap; }
+@media (max-width:600px){ #doc .cnt-line { flex-wrap:wrap; row-gap:4px; } #doc .cnt-line .abs-why { flex-basis:60%; } }
+.cnt-line { gap:1px; } .cnt-line input:not(.abs-why) { margin:0 1px; }
+.pdf-sheet .cnt-line .pdf-val:not(:last-of-type) { min-width:22px !important; }

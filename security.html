@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>보안교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=24"></script>
+<script src="vendor/qrcode-generator.min.js?v=26"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
@@ -45,7 +45,7 @@
     <colgroup><col style="width:15%"><col style="width:35%"><col style="width:15%"><col style="width:35%"></colgroup>
     <tr><th>본 부</th><td><input id="hq"></td><th>팀 명</th><td><input id="team"></td></tr>
     <tr><th>교 육 자</th><td><input id="teacher"></td><th>장 소</th><td><input id="place"></td></tr>
-    <tr><th>교육인원</th><td colspan="3">대상 : <input id="cnt" style="width:50px"> 명 &nbsp; 참석 : <input id="att" style="width:50px"> 명 &nbsp; 미참석 : <input id="absCnt" style="width:50px"> 명 (사유 : <input id="absNames" style="width:38%" placeholder="예) 홍길동 휴가">)</td></tr>
+    <tr><th>교육인원</th><td colspan="3"><div class="cnt-line">대상 :<input id="cnt" style="width:24px">명 참석 :<input id="att" style="width:24px">명 미참석 :<input id="absCnt" style="width:24px">명 (사유 :<input id="absNames" class="abs-why" placeholder="예) 홍길동 휴가">)</div></td></tr>
     <tr><th>교육주제</th><td colspan="3"><input id="topic"></td></tr>
     <tr><td class="vert">교육내용</td><td colspan="3"><textarea id="content" rows="22" placeholder="■ 대상 시스템 :&#10;■ 교육내용&#10;1. ..."></textarea></td></tr>
     <tr><td class="vert">교육사진</td><td colspan="3">
@@ -163,9 +163,9 @@ window.FORM = { key:"sec_", name:"보안교육일지",
   fileName: () => [fileMonth(), joinName("보안교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"sec" };
 </script>
-<script src="form.js?v=24"></script>
-<script src="sig.js?v=24"></script>
-<script src="collect.js?v=24"></script>
-<script src="nav.js?v=24"></script>
+<script src="form.js?v=26"></script>
+<script src="sig.js?v=26"></script>
+<script src="collect.js?v=26"></script>
+<script src="nav.js?v=26"></script>
 </body>
 </html>
