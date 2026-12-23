@@ -261,3 +261,9 @@ table.item-edit .ie-qty { width:64px; text-align:right; }
 @media (max-width:600px){ #doc .cnt-line { flex-wrap:wrap; row-gap:4px; } #doc .cnt-line .abs-why { flex-basis:60%; } }
 .cnt-line { gap:1px; } .cnt-line input:not(.abs-why) { margin:0 1px; }
 .pdf-sheet .cnt-line .pdf-val:not(:last-of-type) { min-width:22px !important; }
+/* PDF 합치기: 추가 버튼 2개, 정렬 */
+.merge-adds { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.merge-adds { margin:10px 0 4px; } .merge-adds .merge-pick { margin:0; font:inherit; font-weight:700; cursor:pointer; color:inherit; }
+.merge-sort { display:flex; align-items:center; gap:6px; font-size:13px; color:#555; margin:6px 0; }
+.merge-sort button { padding:4px 10px; border:1px solid #ddd; border-radius:6px; background:#fff; cursor:pointer; }
+@media (max-width:520px){ .merge-adds { grid-template-columns:1fr; } }

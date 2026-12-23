@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>보안교육일지</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=26"></script>
+<script src="vendor/qrcode-generator.min.js?v=27"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
@@ -75,6 +75,7 @@
     </div>
     <button class="add" onclick="addRow();saveRows()">➕ 참석자 추가</button>
     <button class="add" onclick="delLastRow()">➖ 마지막 행 삭제</button>
+    <button class="add" onclick="openClearAtt()">🧹 명단 초기화</button>
     <button class="add" onclick="fillAbsent()">📋 미서명자 → 미참석자</button>
     <div class="sub-hint" id="liveInfo"></div>
   </div>
@@ -163,9 +164,9 @@ window.FORM = { key:"sec_", name:"보안교육일지",
   fileName: () => [fileMonth(), joinName("보안교육", fileVal("topic"), fileVal("team"))].filter(Boolean).join("_"), ids:["date","hq","team","teacher","place","cnt","att","absCnt","absNames","topic","content"],
   rowCells:["emp","name","sig"], split:true, absJoin:", ", signParam:"sec" };
 </script>
-<script src="form.js?v=26"></script>
-<script src="sig.js?v=26"></script>
-<script src="collect.js?v=26"></script>
-<script src="nav.js?v=26"></script>
+<script src="form.js?v=27"></script>
+<script src="sig.js?v=27"></script>
+<script src="collect.js?v=27"></script>
+<script src="nav.js?v=27"></script>
 </body>
 </html>

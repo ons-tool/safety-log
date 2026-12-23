@@ -226,6 +226,38 @@ function restoreRows(rows) {
 })();
 store.set(K('rows20'), true);
 
+// 🧹 명단 초기화: 같은 교육을 날짜를 바꿔 다시 할 때 (교육 내용·결재·사진은 그대로)
+//  sig : 서명만 지움 (같은 사람들이 다시 서명)
+//  all : 이름·사번·서명 모두 지움 (참석자가 바뀜) + 미참석 칸도 비움
+function clearAttendees(mode) {
+  document.getElementById('clearAttModal').hidden = true;
+  if (mode === 'all') {
+    clearRows(); for (let i = 0; i < ROWS_DEFAULT; i++) addRow();
+    ['absCnt', 'absNames'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  } else {
+    attRows().forEach(tr => { const box = tr.querySelector('.sigbox'); if (box) box.outerHTML = sigCell(); });
+  }
+  // 이전 회차 서명 링크로 들어오는 서명이 섞이지 않도록 서명 링크도 새로 발급
+  sessionId = newCode(); store.set(K('signSession'), sessionId);
+  saveRows(); updateCount();
+  setTimeout(() => alert((mode === 'all' ? '참석자 명단과 서명을 비웠습니다.' : '서명만 비웠습니다. (이름·사번은 그대로)')
+    + '\n서명 링크도 새로 발급했습니다. 참석자에게 [🔗 서명 링크]를 다시 보내 주세요.'), 50);
+}
+function openClearAtt() { document.getElementById('clearAttModal').hidden = false; }
+(() => {
+  const m = document.createElement('div'); m.className = 'pop'; m.id = 'clearAttModal'; m.hidden = true;
+  m.onclick = e => { if (e.target === m) m.hidden = true; };
+  m.innerHTML = `<div class="mbox" style="width:min(92vw,420px)"><div class="mtitle">🧹 참석자 명단 초기화</div>
+    <div class="sub-hint">교육 내용·결재·사진은 그대로 두고 명단만 비웁니다. 지우기 전에 필요하면 [💾 저장]이나 [📄 PDF]로 먼저 남겨 두세요.</div>
+    <div class="save-pick">
+      <button type="button" data-k="sig"><b>✍️ 서명만 지우기</b><span>이름·사번은 남기고 서명만 비움 (같은 사람이 다시 서명)</span></button>
+      <button type="button" data-k="all"><b>🧹 명단 전체 지우기</b><span>이름·사번·서명과 미참석 칸까지 비움 (참석자가 바뀔 때)</span></button>
+    </div>
+    <div class="mbtns"><button type="button" data-k="close">닫기</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => b.dataset.k === 'close' ? (m.hidden = true) : clearAttendees(b.dataset.k));
+})();
+
 // 미서명자 → 미참석자 칸
 function fillAbsent() {
   const names = attRows().filter(tr => fieldVal(tr, 'name') && !tr.querySelector('.sigbox img')).map(tr => fieldVal(tr, 'name'));

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안전용품 지급대장</title>
 <script src="vendor/html2pdf.bundle.min.js"></script>
-<script src="vendor/qrcode-generator.min.js?v=26"></script>
+<script src="vendor/qrcode-generator.min.js?v=27"></script>
 <script src="vendor/jsQR.js"></script>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body class="theme">
 <div class="brandbar"><span class="logo">SAFETY</span><a class="brand" href="index.html">안전·보안 업무 일지</a></div>
@@ -37,6 +37,7 @@
   </table>
   <button class="add" onclick="addRow();saveRows()">➕ 행 추가</button>
   <button class="add" onclick="delLastRow()">➖ 마지막 행 삭제</button>
+    <button class="add" onclick="openClearAtt()">🧹 명단 초기화</button>
   <button class="add" onclick="addItem()">🧰 품목 추가</button>
   <button class="add" onclick="openItems()">✏️ 품목 수정</button>
   <div class="sub-hint" id="liveInfo"></div>
@@ -354,9 +355,9 @@ window.FORM = { key:"sup_", name:"안전용품지급대장", ids:["date","team"]
   exportExtra: () => ({ items: supItems }),
   importExtra: e => { if (Array.isArray(e.items) && e.items.length) { supItems = e.items.filter(it => it && /^[a-z0-9]{1,8}$/.test(it.id) && it.name).map(it => ({ id: it.id, name: String(it.name), qty: +it.qty || 0 })); saveItems(); renderSupHead(); } }, onSigned: supOnSigned, updateTotals: supTotals, signExtra: supSignExtra };
 </script>
-<script src="form.js?v=26"></script>
-<script src="sig.js?v=26"></script>
-<script src="collect.js?v=26"></script>
+<script src="form.js?v=27"></script>
+<script src="sig.js?v=27"></script>
+<script src="collect.js?v=27"></script>
 <script>
 // 초기화 전에 지급 내역을 이력에 남길지 확인 (이력 자체는 초기화로 지워지지 않음)
 const _resetAll = resetAll;
@@ -365,6 +366,6 @@ resetAll = function(){
   _resetAll();
 };
 </script>
-<script src="nav.js?v=26"></script>
+<script src="nav.js?v=27"></script>
 </body>
 </html>
